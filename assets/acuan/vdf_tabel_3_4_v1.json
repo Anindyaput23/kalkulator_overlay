@@ -1,0 +1,27 @@
+{
+  "versi": "vdf_tabel_3_4_v1",
+  "sumber": "Tabel 3.4 Data Lalu Lintas Harian Rata-Rata (LHR), Laporan TA, hal. 30 dan lanjutannya",
+  "catatan": "TODO [PERLU KONFIRMASI] PRD 13.4: sumber resmi VDF dan pemetaan kode SB ke 5B belum disahkan.",
+  "data": [
+    {"kode": "1", "nama": "Sepeda Motor dan Kendaraan Roda 3", "kategori": "Ringan", "vdf_faktual": 0, "vdf_normal": 0},
+    {"kode": "2", "nama": "Kendaraan Ringan - Sedan, Jeep dan Station Wagon", "kategori": "Ringan", "vdf_faktual": 0, "vdf_normal": 0},
+    {"kode": "3", "nama": "Kendaraan Ringan - Angkutan Umum Sedang", "kategori": "Ringan", "vdf_faktual": 0, "vdf_normal": 0},
+    {"kode": "4", "nama": "Kendaraan Ringan - Pick Up, Micro Truk dan Mobil Hantar", "kategori": "Ringan", "vdf_faktual": 0, "vdf_normal": 0},
+    {"kode": "5A", "nama": "Bus Kecil", "kategori": "Bus", "vdf_faktual": 0, "vdf_normal": 0},
+    {"kode": "5B", "nama": "Bus Besar", "kategori": "Bus", "vdf_faktual": 1.3, "vdf_normal": 1.3},
+    {"kode": "6A", "nama": "Truk 2 Sumbu - Truk Ringan", "kategori": "Truk", "vdf_faktual": 0.4, "vdf_normal": 0.4},
+    {"kode": "6B", "nama": "Truk 2 Sumbu - Truk Sedang", "kategori": "Truk", "vdf_faktual": 1.4, "vdf_normal": 0.3},
+    {"kode": "7A1", "nama": "Truk 3 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 6.3, "vdf_normal": 2.8},
+    {"kode": "7A2", "nama": "Truk 3 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 9.5, "vdf_normal": 4.3},
+    {"kode": "7A3", "nama": "Truk 4 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 0, "vdf_normal": 0},
+    {"kode": "7B1", "nama": "Truk 4 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 3.5, "vdf_normal": 1.6},
+    {"kode": "7B2", "nama": "Truk 5 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 9.1, "vdf_normal": 5.7},
+    {"kode": "7B3", "nama": "Truk 5 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 0, "vdf_normal": 0},
+    {"kode": "7C1", "nama": "Truk 4 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 15.3, "vdf_normal": 9.5},
+    {"kode": "7C2A", "nama": "Truk 5 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 9.1, "vdf_normal": 6.5},
+    {"kode": "7C2B", "nama": "Truk 5 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 8.4, "vdf_normal": 5.1},
+    {"kode": "7C3", "nama": "Truk 6 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 13.5, "vdf_normal": 8.2},
+    {"kode": "7C4", "nama": "Truk 7 Sumbu - Truk Berat", "kategori": "Truk", "vdf_faktual": 0, "vdf_normal": 0},
+    {"kode": "8", "nama": "Kendaraan Tak Bermotor", "kategori": "Ringan", "vdf_faktual": 0, "vdf_normal": 0}
+  ]
+}

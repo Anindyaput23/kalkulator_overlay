@@ -1,0 +1,19 @@
+{
+    "versi": "pertumbuhan_v1",
+    "sumber": "PRD v1.0 bagian 9.1",
+    "catatan": "i ditulis sebagai pecahan. 4,80% ditulis 0.048.",
+    "data": [
+        {
+            "kategori": "Arteri dan perkotaan",
+            "i": 0.048
+        },
+        {
+            "kategori": "Kolektor rural",
+            "i": 0.035
+        },
+        {
+            "kategori": "Jalan desa",
+            "i": 0.010
+        }
+    ]
+}

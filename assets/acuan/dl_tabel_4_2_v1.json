@@ -1,0 +1,23 @@
+{
+    "versi": "dl_tabel_4_2_v1",
+    "sumber": "PRD v1.0 bagian 9.1, Tabel 4.2 Panduan v1.2",
+    "catatan": "DL bisa diganti survei setempat. Penerapan gabungan DD dan DL menunggu PRD 13.3.",
+    "data": [
+        {
+            "jumlah_lajur": 1,
+            "dl": 1.00
+        },
+        {
+            "jumlah_lajur": 2,
+            "dl": 0.80
+        },
+        {
+            "jumlah_lajur": 3,
+            "dl": 0.60
+        },
+        {
+            "jumlah_lajur": 4,
+            "dl": 0.50
+        }
+    ]
+}

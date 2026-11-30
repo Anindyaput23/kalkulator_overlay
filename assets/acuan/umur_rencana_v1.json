@@ -1,0 +1,22 @@
+{
+    "versi": "umur_rencana_v1",
+    "sumber": "PRD v1.0 bagian 9.1",
+    "catatan": "TODO [PERLU KONFIRMASI] PRD 13.6: dasar umur rencana PM 5 tahun belum dikonfirmasi.",
+    "data": [
+        {
+            "jenis_pekerjaan": "pb",
+            "nama": "Pembangunan",
+            "umur_rencana": 10
+        },
+        {
+            "jenis_pekerjaan": "pn",
+            "nama": "Peningkatan",
+            "umur_rencana": 10
+        },
+        {
+            "jenis_pekerjaan": "pm",
+            "nama": "Pemeliharaan",
+            "umur_rencana": 5
+        }
+    ]
+}

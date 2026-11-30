@@ -1,0 +1,38 @@
+# Hasil build dan cache Flutter/Dart (dibuat ulang otomatis)
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+*.iml
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Android (build dan konfigurasi lokal per komputer)
+android/.gradle/
+android/app/debug
+android/app/profile
+android/app/release
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+*.sha1
+
+# Data lokal dan file sensitif
+data_lokal/
+test/fixtures/
+*.csv
+*.db
+*.sqlite
+.env
+
+# Log dan file sementara
+build_log.txt
+*.log
