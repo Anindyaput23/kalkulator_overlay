@@ -1,12 +1,17 @@
-
 import 'package:flutter/material.dart';
 
 class PengaturanTampilan extends StatefulWidget {
-  const PengaturanTampilan({super.key});
+  const PengaturanTampilan({
+    super.key,
+    required this.ukuranTeks,
+    required this.onUbahUkuran,
+  });
+
+  final int ukuranTeks;
+  final ValueChanged<int> onUbahUkuran;
 
   @override
-  State<PengaturanTampilan> createState() =>
-      _PengaturanTampilanState();
+  State<PengaturanTampilan> createState() => _PengaturanTampilanState();
 }
 
 class _PengaturanTampilanState extends State<PengaturanTampilan> {
@@ -17,27 +22,17 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
   static const Color darkBrown = Color(0xFF39241F);
   static const Color softBrown = Color(0xFF8D756B);
 
-  final TextEditingController namaController =
-      TextEditingController(text: 'Andi');
+  final TextEditingController namaController = TextEditingController(
+    text: 'Andi',
+  );
 
-  final TextEditingController instansiController =
-      TextEditingController(text: 'CV Karya Mandiri');
+  final TextEditingController instansiController = TextEditingController(
+    text: 'CV Karya Mandiri',
+  );
 
-  int ukuranTeks = 2;
+  final List<double> ukuranFont = [12, 14, 16, 18];
 
-  final List<double> ukuranFont = [
-    12,
-    14,
-    16,
-    18,
-  ];
-
-  final List<String> labelUkuran = [
-    'Kecil',
-    'Normal',
-    'Besar',
-    'Sangat besar',
-  ];
+  final List<String> labelUkuran = ['Kecil', 'Normal', 'Besar', 'Sangat besar'];
 
   @override
   void dispose() {
@@ -74,12 +69,9 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
       body: SafeArea(
         child: Column(
           children: [
-            // KONTEN UTAMA
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  20, 16, 20, 20,
-                ),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -95,10 +87,7 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                             decoration: BoxDecoration(
                               color: const Color(0xFFF0DCD2),
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 2,
-                              ),
+                              border: Border.all(color: Colors.white, width: 2),
                             ),
                             child: const Icon(
                               Icons.arrow_back_ios_new,
@@ -107,13 +96,10 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                             ),
                           ),
                         ),
-
                         const SizedBox(width: 12),
-
                         const Expanded(
                           child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Pengaturan',
@@ -133,7 +119,6 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                             ],
                           ),
                         ),
-
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 15,
@@ -175,15 +160,11 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                       decoration: BoxDecoration(
                         color: cardColor,
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: Colors.white,
-                          width: 1.5,
-                        ),
+                        border: Border.all(color: Colors.white, width: 1.5),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // FOTO PROFIL DAN NAMA
                           Row(
                             children: [
                               Container(
@@ -197,20 +178,9 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                                 child: Text(
                                   namaController.text.isNotEmpty
                                       ? namaController.text
-                                              .trim()
-                                              .substring(0, 1)
-                                              .toUpperCase() +
-                                          (namaController.text
-                                                      .trim()
-                                                      .split(' ')
-                                                      .length >
-                                                  1
-                                              ? namaController.text
-                                                  .trim()
-                                                  .split(' ')[1]
-                                                  .substring(0, 1)
-                                                  .toUpperCase()
-                                              : '')
+                                            .trim()
+                                            .substring(0, 1)
+                                            .toUpperCase()
                                       : 'A',
                                   style: const TextStyle(
                                     color: Colors.white,
@@ -219,12 +189,9 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                                   ),
                                 ),
                               ),
-
                               const SizedBox(width: 12),
-
                               Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     namaController.text,
@@ -248,38 +215,24 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
 
                           const SizedBox(height: 12),
 
-                          // INPUT NAMA
                           const Text(
                             'Nama pengguna',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: softBrown,
-                            ),
+                            style: TextStyle(fontSize: 11, color: softBrown),
                           ),
-
                           const SizedBox(height: 5),
-
                           _inputField(
                             controller: namaController,
                             hint: 'Masukkan nama pengguna',
-                            onChanged: (_) {
-                              setState(() {});
-                            },
+                            onChanged: (_) => setState(() {}),
                           ),
 
                           const SizedBox(height: 10),
 
-                          // INPUT INSTANSI
                           const Text(
                             'Nama CV / instansi',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: softBrown,
-                            ),
+                            style: TextStyle(fontSize: 11, color: softBrown),
                           ),
-
                           const SizedBox(height: 5),
-
                           _inputField(
                             controller: instansiController,
                             hint: 'Masukkan nama CV / instansi',
@@ -297,17 +250,13 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                       decoration: BoxDecoration(
                         color: cardColor,
                         borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: Colors.white,
-                          width: 1.5,
-                        ),
+                        border: Border.all(color: Colors.white, width: 1.5),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               const Text(
                                 'Ukuran teks',
@@ -317,9 +266,8 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                                   color: darkBrown,
                                 ),
                               ),
-
                               Text(
-                                labelUkuran[ukuranTeks],
+                                labelUkuran[widget.ukuranTeks],
                                 style: const TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
@@ -340,16 +288,12 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                             ),
                             child: Row(
                               children: List.generate(4, (index) {
-                                final selected =
-                                    ukuranTeks == index;
+                                final selected = widget.ukuranTeks == index;
 
                                 return Expanded(
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        ukuranTeks = index;
-                                      });
-                                    },
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(25),
+                                    onTap: () => widget.onUbahUkuran(index),
                                     child: AnimatedContainer(
                                       duration: const Duration(
                                         milliseconds: 200,
@@ -359,19 +303,15 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                                         color: selected
                                             ? terracotta
                                             : Colors.transparent,
-                                        borderRadius:
-                                            BorderRadius.circular(25),
+                                        borderRadius: BorderRadius.circular(25),
                                         boxShadow: selected
                                             ? [
                                                 BoxShadow(
-                                                  color: terracotta
-                                                      .withValues(
+                                                  color: terracotta.withValues(
                                                     alpha: 0.2,
                                                   ),
                                                   blurRadius: 5,
-                                                  offset: const Offset(
-                                                    0, 2,
-                                                  ),
+                                                  offset: const Offset(0, 2),
                                                 ),
                                               ]
                                             : [],
@@ -396,10 +336,8 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
 
                           const SizedBox(height: 9),
 
-                          // KETERANGAN UKURAN
                           const Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 'Kecil',
@@ -427,26 +365,19 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
 
             // TOMBOL SIMPAN DI BAGIAN BAWAH
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                20, 8, 20, 20,
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: SizedBox(
                 width: double.infinity,
                 height: 46,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFFB66C5D),
-                        Color(0xFF994D42),
-                      ],
+                      colors: [Color(0xFFB66C5D), Color(0xFF994D42)],
                     ),
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: [
                       BoxShadow(
-                        color: terracotta.withValues(
-                          alpha: 0.25,
-                        ),
+                        color: terracotta.withValues(alpha: 0.25),
                         blurRadius: 8,
                         offset: const Offset(0, 4),
                       ),
@@ -479,7 +410,6 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
     );
   }
 
-  // WIDGET INPUT
   Widget _inputField({
     required TextEditingController controller,
     required String hint,
@@ -488,16 +418,10 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
     return TextField(
       controller: controller,
       onChanged: onChanged,
-      style: const TextStyle(
-        fontSize: 13,
-        color: darkBrown,
-      ),
+      style: const TextStyle(fontSize: 13, color: darkBrown),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
-          fontSize: 12,
-          color: Colors.grey,
-        ),
+        hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(
@@ -515,10 +439,7 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(25),
-          borderSide: const BorderSide(
-            color: terracotta,
-            width: 1,
-          ),
+          borderSide: const BorderSide(color: terracotta, width: 1),
         ),
       ),
     );

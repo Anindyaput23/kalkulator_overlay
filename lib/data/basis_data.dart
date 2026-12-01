@@ -3,7 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 // Akses database lokal (SQLite lewat sqflite)
 const String namaFileDatabase = 'kalkulator_overlay.db';
-const int versiSkema = 2;
+const int versiSkema = 3;
 
 /// Daftar kolom induk (perhitungan_overlay)
 const String _kolomInduk =
@@ -103,12 +103,19 @@ String _sqlKendaraan(String nama, String induk) =>
   )
   ''';
 
+const String _sqlPengaturan = '''
+  CREATE TABLE pengaturan (
+    kunci TEXT PRIMARY KEY,
+    nilai TEXT NOT NULL
+  )
+  ''';
+
 final List<String> skemaSql = [
   _sqlPerhitungan('perhitungan_overlay'),
   _sqlTitik('titik_benkelman', 'perhitungan_overlay'),
   _sqlKendaraan('kendaraan_lhr', 'perhitungan_overlay'),
+  _sqlPengaturan,
 ];
-
 
 Future<void> _migrasiKeV2(Database db) async {
   await db.execute(_sqlPerhitungan('perhitungan_overlay_baru'));
@@ -169,6 +176,9 @@ Future<Database> bukaBasisData({
       onUpgrade: (db, versiLama, versiBaru) async {
         if (versiLama < 2) {
           await _migrasiKeV2(db);
+        }
+        if (versiLama < 3) {
+          await db.execute(_sqlPengaturan);
         }
       },
     ),

@@ -7,12 +7,19 @@ import 'benkelman.dart';
 import 'daftar_perhitungan.dart';
 import 'data_ruas.dart';
 import 'pengaturan.dart';
+import '../layanan/pengaturan.dart';
 
 class BerandaLayar extends StatelessWidget {
-  const BerandaLayar({super.key, required this.layanan, required this.dao});
+  const BerandaLayar({
+    super.key,
+    required this.layanan,
+    required this.dao,
+    required this.pengaturan,
+  });
 
   final PerhitunganLayanan layanan;
   final PerhitunganDao dao;
+  final PengaturanLayanan pengaturan;
 
   Future<void> _perhitunganBaru(BuildContext context) async {
     final idBaru = await Navigator.push<String>(
@@ -43,7 +50,9 @@ class BerandaLayar extends StatelessWidget {
   void _pengaturan(BuildContext context) {
     Navigator.push<void>(
       context,
-      MaterialPageRoute(builder: (_) => const PengaturanLayar()),
+      MaterialPageRoute(
+        builder: (_) => PengaturanLayar(pengaturan: pengaturan),
+      ),
     );
   }
 
