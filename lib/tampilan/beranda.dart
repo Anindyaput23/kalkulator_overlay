@@ -1,14 +1,20 @@
 
 import 'package:flutter/material.dart';
 
+import '../model/perhitungan.dart';
+
 class BerandaTampilan extends StatefulWidget {
   const BerandaTampilan({
     super.key,
+    required this.daftarPerhitungan,
+    required this.sedangMemuat,
     required this.onPerhitunganBaru,
     required this.onRiwayat,
     required this.onPengaturan,
   });
 
+  final List<Perhitungan> daftarPerhitungan;
+  final bool sedangMemuat;
   final VoidCallback onPerhitunganBaru;
   final VoidCallback onRiwayat;
   final VoidCallback onPengaturan;
@@ -20,31 +26,36 @@ class BerandaTampilan extends StatefulWidget {
 class _BerandaTampilanState extends State<BerandaTampilan> {
   int _selectedIndex = 0;
 
-  // Color palette SIPERJAL
   static const Color background = Color(0xFFF7EEE8);
-  static const Color terracotta = Color(0xFFB65F4B);
-  static const Color darkBrown = Color(0xFF432B27);
-  static const Color softBrown = Color(0xFF8C685D);
-  static const Color cream = Color(0xFFFFF9F4);
-  static const Color green = Color(0xFF47834D);
+  static const Color primary = Color(0xFFB9614C);
+  static const Color dark = Color(0xFF482E29);
+  static const Color muted = Color(0xFF9B7C70);
+  static const Color surface = Color(0xFFFFFAF6);
+  static const Color green = Color(0xFF56875C);
 
-  void _onNavigationTap(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+  List<Perhitungan> get _selesai => widget.daftarPerhitungan
+      .where((p) => p.statusTahap == 'selesai')
+      .toList();
 
-    switch (index) {
-      case 0:
-        break;
-      case 1:
-        widget.onPerhitunganBaru();
-        break;
-      case 2:
-        widget.onRiwayat();
-        break;
-      case 3:
-        widget.onPengaturan();
-        break;
+  List<Perhitungan> get _proses => widget.daftarPerhitungan
+      .where((p) => p.statusTahap != 'selesai')
+      .toList();
+
+  Perhitungan? get _terakhir {
+    if (widget.daftarPerhitungan.isEmpty) return null;
+    return widget.daftarPerhitungan.first;
+  }
+
+  String _formatTanggal(String tanggal) {
+    try {
+      final parsed = DateTime.parse(tanggal).toLocal();
+      final hari = parsed.day.toString().padLeft(2, '0');
+      final bulan = parsed.month.toString().padLeft(2, '0');
+      final tahun = parsed.year.toString();
+
+      return '$hari-$bulan-$tahun';
+    } catch (_) {
+      return tanggal;
     }
   }
 
@@ -53,148 +64,108 @@ class _BerandaTampilanState extends State<BerandaTampilan> {
     return Scaffold(
       backgroundColor: background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _header(),
-              const SizedBox(height: 8),
-              const Text(
-                'Pekerjaan Saya',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: darkBrown,
-                  letterSpacing: -0.6,
+        child: Column(
+          children: [
+            Expanded(
+              child: RefreshIndicator(
+                color: primary,
+                onRefresh: () async {
+                  // Data dimuat ulang ketika halaman dibuka kembali.
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 17, 20, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _header(),
+                      const SizedBox(height: 32),
+                      _pageTitle(),
+                      const SizedBox(height: 20),
+                      _latestWorkCard(),
+                      const SizedBox(height: 14),
+                      _statistics(),
+                      const SizedBox(height: 29),
+                      _completedHeader(),
+                      const SizedBox(height: 14),
+                      _completedList(),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              _lastJobCard(),
-              const SizedBox(height: 10),
-              _statistics(),
-              const SizedBox(height: 10),
-              _completedJobCard(),
-            ],
-          ),
+            ),
+            _bottomArea(),
+          ],
         ),
-      ),
-      bottomNavigationBar: _bottomNavigation(),
-      floatingActionButton: FloatingActionButton(
-        onPressed: widget.onPerhitunganBaru,
-        backgroundColor: terracotta,
-        foregroundColor: Colors.white,
-        elevation: 3,
-        shape: const CircleBorder(),
-        child: const Icon(Icons.add, size: 30),
       ),
     );
   }
 
-  // HEADER
   Widget _header() {
     return Row(
       children: [
         Container(
-          width: 29,
-          height: 29,
-          decoration: const BoxDecoration(
-            color: terracotta,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: const Text(
-            'AN',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        const SizedBox(width: 9),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Halo, Andi',
-                style: TextStyle(
-                  color: darkBrown,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Text(
-                'Petugas',
-                style: TextStyle(
-                  color: softBrown,
-                  fontSize: 10,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          width: 29,
-          height: 29,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.8),
-            shape: BoxShape.circle,
+            color: primary,
+            borderRadius: BorderRadius.circular(15),
           ),
-          alignment: Alignment.center,
-          child: const Text(
-            'Aa',
-            style: TextStyle(
-              color: darkBrown,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
+          child: const Icon(
+            Icons.alt_route_rounded,
+            color: Colors.white,
+            size: 25,
           ),
         ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 11,
-            vertical: 7,
-          ),
-          decoration: BoxDecoration(
-            color: cream,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Text(
-            '3 pekerjaan',
-            style: TextStyle(
-              color: darkBrown,
-              fontSize: 9,
-              fontWeight: FontWeight.w600,
-            ),
+        const SizedBox(width: 12),
+        const Text(
+          'SIPERJAL',
+          style: TextStyle(
+            color: dark,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.7,
           ),
         ),
       ],
     );
   }
 
-  // LAST JOB CARD
-  Widget _lastJobCard() {
+  Widget _pageTitle() {
+    return const Text(
+      'Pekerjaan Saya',
+      style: TextStyle(
+        color: dark,
+        fontSize: 25,
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.6,
+      ),
+    );
+  }
+
+  Widget _latestWorkCard() {
+    final pekerjaan = _terakhir;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
           colors: [
-            Color(0xFFB77F74),
-            Color(0xFF512F2B),
+            Color(0xFFB77D70),
+            Color(0xFF59352F),
           ],
         ),
-        borderRadius: BorderRadius.circular(19),
+        borderRadius: BorderRadius.circular(25),
         boxShadow: [
           BoxShadow(
-            color: darkBrown.withValues(alpha: 0.12),
-            blurRadius: 9,
-            offset: const Offset(0, 4),
+            color: dark.withValues(alpha: 0.13),
+            blurRadius: 17,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -205,81 +176,81 @@ class _BerandaTampilanState extends State<BerandaTampilan> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'TERAKHIR DIKERJAKAN',
+                  'RUANG KERJA',
                   style: TextStyle(
-                    color: Color(0xFFFFE8DF),
-                    fontSize: 8,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Jl. Tirta Raya',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                const Text(
-                  'Kolektor · Benkelman Beam',
-                  style: TextStyle(
-                    color: Color(0xFFFFE9E0),
+                    color: Color(0xFFFFE7DD),
                     fontSize: 10,
+                    letterSpacing: 1.5,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 7),
-                InkWell(
-                  onTap: widget.onPerhitunganBaru,
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
+                const SizedBox(height: 17),
+                if (widget.sedangMemuat)
+                  const Text(
+                    'Memuat pekerjaan...',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
                     ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD9A49A),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Lanjutkan →',
-                      style: TextStyle(
-                        color: Color(0xFF60372F),
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  )
+                else if (pekerjaan != null) ...[
+                  Text(
+                    pekerjaan.namaJalan,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _formatTanggal(pekerjaan.updatedAt),
+                    style: const TextStyle(
+                      color: Color(0xFFFFE4D9),
+                      fontSize: 12,
+                    ),
+                  ),
+                ] else ...[
+                  const Text(
+                    'Belum ada pekerjaan',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Perhitungan yang kamu kerjakan akan muncul di sini.',
+                    style: TextStyle(
+                      color: Color(0xFFFFE4D9),
+                      fontSize: 11,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          SizedBox(
-            width: 53,
-            height: 53,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                const CircularProgressIndicator(
-                  value: 0.5,
-                  strokeWidth: 4,
-                  backgroundColor: Color(0x55FFFFFF),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    Color(0xFFFFE4D9),
-                  ),
-                ),
-                const Text(
-                  '2/4',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
+          const SizedBox(width: 10),
+          Container(
+            width: 62,
+            height: 62,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.13),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.25),
+                width: 1.5,
+              ),
+            ),
+            child: const Icon(
+              Icons.route_rounded,
+              color: Colors.white,
+              size: 29,
             ),
           ),
         ],
@@ -287,23 +258,26 @@ class _BerandaTampilanState extends State<BerandaTampilan> {
     );
   }
 
-  // STATISTICS
   Widget _statistics() {
     return Row(
       children: [
         Expanded(
           child: _statCard(
-            number: '1',
+            icon: Icons.timelapse_rounded,
+            value: widget.sedangMemuat ? '—' : '${_proses.length}',
             label: 'Dalam proses',
-            numberColor: terracotta,
+            iconColor: primary,
+            iconBackground: const Color(0xFFF5E6DE),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 12),
         Expanded(
           child: _statCard(
-            number: '2',
+            icon: Icons.check_circle_outline_rounded,
+            value: widget.sedangMemuat ? '—' : '${_selesai.length}',
             label: 'Selesai',
-            numberColor: green,
+            iconColor: green,
+            iconBackground: const Color(0xFFE9EDDF),
           ),
         ),
       ],
@@ -311,203 +285,334 @@ class _BerandaTampilanState extends State<BerandaTampilan> {
   }
 
   Widget _statCard({
-    required String number,
+    required IconData icon,
+    required String value,
     required String label,
-    required Color numberColor,
+    required Color iconColor,
+    required Color iconBackground,
   }) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
-      decoration: BoxDecoration(
-        color: cream,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.white,
-          width: 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            number,
-            style: TextStyle(
-              color: numberColor,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Text(
-            label,
-            style: const TextStyle(
-              color: softBrown,
-              fontSize: 10,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // COMPLETED JOB
-  Widget _completedJobCard() {
-    return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 11,
-        vertical: 10,
+        horizontal: 13,
+        vertical: 15,
       ),
       decoration: BoxDecoration(
-        color: cream,
-        borderRadius: BorderRadius.circular(17),
+        color: surface,
+        borderRadius: BorderRadius.circular(19),
         border: Border.all(
-          color: Colors.white,
+          color: const Color(0xFFEFE1D8),
         ),
       ),
       child: Row(
         children: [
           Container(
-            width: 30,
-            height: 30,
+            width: 39,
+            height: 39,
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: green,
-                width: 2,
-              ),
+              color: iconBackground,
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
-              Icons.check,
-              color: green,
-              size: 19,
+            child: Icon(
+              icon,
+              color: iconColor,
+              size: 21,
             ),
           ),
-          const SizedBox(width: 9),
-          const Expanded(
+          const SizedBox(width: 10),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Jl. Pahlawan',
+                  value,
                   style: TextStyle(
-                    color: darkBrown,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                    color: iconColor,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 2),
                 Text(
-                  'Benkelman · LHR · CESA',
-                  style: TextStyle(
-                    color: softBrown,
+                  label,
+                  style: const TextStyle(
+                    color: muted,
                     fontSize: 9,
                   ),
                 ),
               ],
             ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF2E7),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: const Text(
-                  'Selesai',
-                  style: TextStyle(
-                    color: green,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 3),
-              const Text(
-                '18 Nov',
-                style: TextStyle(
-                  color: softBrown,
-                  fontSize: 9,
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
   }
 
-  // BOTTOM NAVIGATION
-  Widget _bottomNavigation() {
-    const items = [
-      (Icons.home_rounded, 'Beranda'),
-      (Icons.description_outlined, 'Hitung'),
-      (Icons.bar_chart_rounded, 'Hasil'),
-      (Icons.person_outline_rounded, 'Akun'),
-    ];
+  Widget _completedHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        const Text(
+          'Selesai Terbaru',
+          style: TextStyle(
+            color: dark,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        GestureDetector(
+          onTap: widget.onRiwayat,
+          child: const Text(
+            'Lihat riwayat  →',
+            style: TextStyle(
+              color: primary,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 5, 12, 9),
-        child: Row(
+  Widget _completedList() {
+    if (widget.sedangMemuat) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(20),
+          child: CircularProgressIndicator(color: primary),
+        ),
+      );
+    }
+
+    if (_selesai.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(19),
+          border: Border.all(
+            color: const Color(0xFFEFE1D8),
+          ),
+        ),
+        child: const Row(
           children: [
+            Icon(
+              Icons.check_circle_outline_rounded,
+              color: green,
+              size: 35,
+            ),
+            SizedBox(width: 12),
             Expanded(
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                  color: cream,
-                  borderRadius: BorderRadius.circular(30),
-                  border: Border.all(
-                    color: Colors.white,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Belum ada perhitungan selesai',
+                    style: TextStyle(
+                      color: dark,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                child: Row(
-                  children: List.generate(items.length, (index) {
-                    final selected = _selectedIndex == index;
+                  SizedBox(height: 5),
+                  Text(
+                    'Perhitungan yang sudah selesai akan muncul di sini.',
+                    style: TextStyle(
+                      color: muted,
+                      fontSize: 10,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
-                    return Expanded(
-                      child: InkWell(
-                        onTap: () => _onNavigationTap(index),
-                        borderRadius: BorderRadius.circular(25),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              items[index].$1,
-                              size: 17,
-                              color: selected
-                                  ? terracotta
-                                  : softBrown,
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              items[index].$2,
-                              style: TextStyle(
-                                fontSize: 9,
-                                color: selected
-                                    ? terracotta
-                                    : softBrown,
-                                fontWeight: selected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                            ),
-                          ],
-                        ),
+    final dataTerbaru = _selesai.take(3).toList();
+
+    return Column(
+      children: dataTerbaru.map((p) {
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: const Color(0xFFEFE1D8),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE9EDDF),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.check_rounded,
+                  color: green,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.namaJalan,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: dark,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
                       ),
-                    );
-                  }),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      _formatTanggal(p.updatedAt),
+                      style: const TextStyle(
+                        color: muted,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.verified_rounded,
+                color: green,
+                size: 19,
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _bottomArea() {
+    return SizedBox(
+      height: 82,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.bottomCenter,
+          children: [
+            Container(
+              height: 60,
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              decoration: BoxDecoration(
+                color: surface,
+                borderRadius: BorderRadius.circular(35),
+                border: Border.all(
+                  color: const Color(0xFFEFE1D8),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: dark.withValues(alpha: 0.09),
+                    blurRadius: 18,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  _navItem(0, Icons.home_rounded, 'Beranda'),
+                  _navItem(1, Icons.history_rounded, 'Riwayat'),
+                  const SizedBox(width: 55),
+                  _navItem(2, Icons.bar_chart_rounded, 'Hasil'),
+                  _navItem(3, Icons.settings_outlined, 'Pengaturan'),
+                ],
+              ),
+            ),
+            Positioned(
+              top: -5,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: widget.onPerhitunganBaru,
+                  borderRadius: BorderRadius.circular(35),
+                  child: Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      color: primary,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: primary.withValues(alpha: 0.35),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 32,
+                    ),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            const SizedBox(width: 0),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _navItem(int index, IconData icon, String label) {
+    final selected = _selectedIndex == index;
+
+    return Expanded(
+      child: InkWell(
+        onTap: () {
+          if (index == 2) return;
+
+          setState(() {
+            _selectedIndex = index;
+          });
+
+          if (index == 1) widget.onRiwayat();
+          if (index == 3) widget.onPengaturan();
+        },
+        borderRadius: BorderRadius.circular(25),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 20,
+                color: selected ? primary : muted,
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected ? primary : muted,
+                  fontSize: 9,
+                  fontWeight: selected
+                      ? FontWeight.w700
+                      : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../data/perhitungan_dao.dart';
@@ -5,6 +6,7 @@ import '../layanan/perhitungan.dart';
 import '../tampilan/benkelman.dart';
 import '../validasi/validasi_input.dart';
 import 'hasil_benkelman.dart';
+import 'lhr.dart';
 
 class BenkelmanLayar extends StatefulWidget {
   const BenkelmanLayar({
@@ -41,6 +43,7 @@ class _FormTitik {
   final TextEditingController d3Ctrl;
   final TextEditingController tuCtrl;
   final TextEditingController tpCtrl;
+
   String musim;
 
   List<TextEditingController> get _semua => [
@@ -64,11 +67,20 @@ class _FormTitik {
 
 class _BenkelmanLayarState extends State<BenkelmanLayar> {
   final List<_FormTitik> _titik = [];
+
   String _namaJalan = '';
   String _hlTeks = '-';
+  String _tanggalTeks = '-';
+
   double? _beban;
+  double? _dwakilMm;
+  double? _drMm;
+
+  int _jumlahTitikValid = 0;
+
   bool _memuat = true;
   bool _sedangHitung = false;
+  bool _hasilTersedia = false;
 
   @override
   void initState() {
@@ -84,55 +96,109 @@ class _BenkelmanLayarState extends State<BenkelmanLayar> {
     super.dispose();
   }
 
+  String _formatTanggal(String nilai) {
+    final tanggal = DateTime.tryParse(nilai);
+    if (tanggal == null) return nilai;
+
+    final hari = tanggal.day.toString().padLeft(2, '0');
+    final bulan = tanggal.month.toString().padLeft(2, '0');
+    final tahun = tanggal.year.toString();
+
+    return '$hari/$bulan/$tahun';
+  }
+
   Future<void> _muat() async {
-    final detail = await widget.dao.ambilDetail(widget.idPerhitungan);
-    if (!mounted) return;
-    if (detail == null) {
-      _pesan('Perhitungan tidak ditemukan.');
-      Navigator.pop(context);
-      return;
-    }
-    final p = detail.perhitungan;
-    setState(() {
-      _namaJalan = p.namaJalan;
-      _hlTeks = p.hlCm == null ? '-' : _keTeks(p.hlCm!);
-      _beban = p.bebanAcuanTon;
-      for (final t in detail.titik) {
-        _titik.add(
-          _FormTitik(
-            sta: t.sta,
-            d1: _keTeks(t.d1Mm),
-            d3: _keTeks(t.d3Mm),
-            tu: _keTeks(t.tuC),
-            tp: _keTeks(t.tpC),
-            musim: t.musim,
-          ),
-        );
+    try {
+      final detail = await widget.dao.ambilDetail(widget.idPerhitungan);
+
+      if (!mounted) return;
+
+      if (detail == null) {
+        _pesan('Perhitungan tidak ditemukan.');
+        Navigator.pop(context);
+        return;
       }
-      if (_titik.isEmpty) _titik.add(_FormTitik());
-      _memuat = false;
+
+      final p = detail.perhitungan;
+
+      setState(() {
+        _namaJalan = p.namaJalan;
+        _hlTeks = p.hlCm == null ? '-' : _keTeks(p.hlCm!);
+        _tanggalTeks = _formatTanggal(p.createdAt);
+        _beban = p.bebanAcuanTon;
+
+        _dwakilMm = p.dwakilMm;
+        _drMm = p.drMm;
+
+        _jumlahTitikValid = detail.titik
+            .where((t) => t.statusTitik == 'valid')
+            .length;
+
+        _hasilTersedia = p.dwakilMm != null;
+
+        for (final t in detail.titik) {
+          _titik.add(
+            _FormTitik(
+              sta: t.sta,
+              d1: _keTeks(t.d1Mm),
+              d3: _keTeks(t.d3Mm),
+              tu: _keTeks(t.tuC),
+              tp: _keTeks(t.tpC),
+              musim: t.musim,
+            ),
+          );
+        }
+
+        if (_titik.isEmpty) {
+          _titik.add(_FormTitik());
+        }
+
+        _memuat = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      _pesan('Gagal memuat data pengujian.');
+      setState(() => _memuat = false);
+    }
+  }
+
+  void _tambahTitik() {
+    setState(() {
+      _titik.add(_FormTitik());
     });
   }
 
-  void _tambahTitik() => setState(() => _titik.add(_FormTitik()));
-
   void _hapusTitik(_FormTitik f) {
-    setState(() => _titik.remove(f));
-    WidgetsBinding.instance.addPostFrameCallback((_) => f.dispose());
+    if (_titik.length <= 1) return;
+
+    setState(() {
+      _titik.remove(f);
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      f.dispose();
+    });
   }
 
-  double? _angka(String teks) =>
-      double.tryParse(teks.trim().replaceAll(',', '.'));
+  double? _angka(String teks) {
+    return double.tryParse(teks.trim().replaceAll(',', '.'));
+  }
 
-  String _keTeks(double nilai) => nilai.toString().replaceAll('.', ',');
+  String _keTeks(double nilai) {
+    return nilai.toString().replaceAll('.', ',');
+  }
 
   void _pesan(String teks) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(teks)));
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(teks)),
+    );
   }
 
   Future<void> _dialogMasalah(List<String> daftar) async {
     if (!mounted) return;
+
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -162,6 +228,7 @@ class _BenkelmanLayarState extends State<BenkelmanLayar> {
     if (_sedangHitung) return;
 
     final beban = _beban;
+
     if (beban == null || beban <= 0) {
       await _dialogMasalah([
         'Beban acuan di Data Ruas belum valid. Perbaiki di Data Ruas.',
@@ -171,23 +238,29 @@ class _BenkelmanLayarState extends State<BenkelmanLayar> {
 
     final input = <InputTitik>[];
     final masalah = <String>[];
+
     for (var i = 0; i < _titik.length; i++) {
       final f = _titik[i];
+
       if (f.kosong) continue;
+
       final label = 'Titik ${i + 1}';
 
       if (!f.lengkap) {
         masalah.add('$label: lengkapi semua isian titik ini.');
         continue;
       }
+
       final d1 = _angka(f.d1Ctrl.text);
       final d3 = _angka(f.d3Ctrl.text);
       final tu = _angka(f.tuCtrl.text);
       final tp = _angka(f.tpCtrl.text);
+
       if (d1 == null || d3 == null || tu == null || tp == null) {
         masalah.add('$label: isian harus berupa angka.');
         continue;
       }
+
       input.add(
         InputTitik(
           sta: f.staCtrl.text.trim(),
@@ -205,50 +278,113 @@ class _BenkelmanLayarState extends State<BenkelmanLayar> {
       await _dialogMasalah(masalah);
       return;
     }
+
     if (input.length < 2) {
-      await _dialogMasalah(['Minimal 2 titik valid diperlukan.']);
+      await _dialogMasalah([
+        'Minimal 2 titik valid diperlukan.',
+      ]);
       return;
     }
 
-    setState(() => _sedangHitung = true);
+    setState(() {
+      _sedangHitung = true;
+    });
+
     try {
       await widget.layanan.hitungDanSimpanBenkelman(
         widget.idPerhitungan,
         input,
         waktu: DateTime.now(),
       );
+
+      final detail = await widget.dao.ambilDetail(widget.idPerhitungan);
+
       if (!mounted) return;
-      await Navigator.push<void>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => HasilBenkelmanLayar(
-            layanan: widget.layanan,
-            dao: widget.dao,
-            idPerhitungan: widget.idPerhitungan,
-          ),
-        ),
-      );
+
+      if (detail == null) {
+        _pesan('Hasil perhitungan tidak ditemukan.');
+        return;
+      }
+
+      final p = detail.perhitungan;
+
+      setState(() {
+        _dwakilMm = p.dwakilMm;
+        _drMm = p.drMm;
+
+        _jumlahTitikValid = detail.titik
+            .where((t) => t.statusTitik == 'valid')
+            .length;
+
+        _hasilTersedia = p.dwakilMm != null;
+      });
+
+      if (_hasilTersedia) {
+        _pesan('Perhitungan Benkelman berhasil disimpan.');
+      } else {
+        _pesan('Perhitungan tersimpan, tetapi hasil belum tersedia.');
+      }
     } on ValidasiGagalException catch (e) {
       final pesan = e.temuan
           .where((t) => t.tingkat == TingkatValidasi.tolak)
           .map((t) => t.pesan)
           .toList();
+
       await _dialogMasalah(pesan);
     } catch (_) {
       _pesan('Gagal menghitung. Coba lagi.');
     } finally {
-      if (mounted) setState(() => _sedangHitung = false);
+      if (mounted) {
+        setState(() {
+          _sedangHitung = false;
+        });
+      }
     }
+  }
+
+  void _lanjutLhr() {
+    if (!_hasilTersedia) return;
+
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LhrLayar(
+          layanan: widget.layanan,
+          dao: widget.dao,
+          idPerhitungan: widget.idPerhitungan,
+        ),
+      ),
+    );
+  }
+
+  void _lihatRincian() {
+    if (!_hasilTersedia) return;
+
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HasilBenkelmanLayar(
+          layanan: widget.layanan,
+          dao: widget.dao,
+          idPerhitungan: widget.idPerhitungan,
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Benkelman Beam')),
+      backgroundColor: const Color(0xFFF7EEE8),
       body: _memuat
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFFB9614C),
+              ),
+            )
           : BenkelmanTampilan(
               namaJalan: _namaJalan,
+              tanggalTeks: _tanggalTeks,
               hlTeks: _hlTeks,
               bebanTeks: _beban == null ? '-' : _keTeks(_beban!),
               titik: [
@@ -264,11 +400,21 @@ class _BenkelmanLayarState extends State<BenkelmanLayar> {
                   ),
               ],
               sedangHitung: _sedangHitung,
+              dwakilMm: _dwakilMm,
+              drMm: _drMm,
+              jumlahTitikValid: _jumlahTitikValid,
+              hasilTersedia: _hasilTersedia,
               onTambahTitik: _tambahTitik,
               onHapusTitik: (key) => _hapusTitik(key as _FormTitik),
-              onMusimBerubah: (key, musim) =>
-                  setState(() => (key as _FormTitik).musim = musim),
+              onMusimBerubah: (key, musim) {
+                setState(() {
+                  (key as _FormTitik).musim = musim;
+                });
+              },
               onHitung: _hitung,
+              onLanjutLhr: _lanjutLhr,
+              onLihatRincian: _lihatRincian,
+              onKembali: () => Navigator.pop(context),
             ),
     );
   }

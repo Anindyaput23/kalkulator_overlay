@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../data/perhitungan_dao.dart';
@@ -21,10 +22,12 @@ class DaftarPerhitunganLayar extends StatefulWidget {
   final PerhitunganLayanan layanan;
 
   @override
-  State<DaftarPerhitunganLayar> createState() => _DaftarPerhitunganLayarState();
+  State<DaftarPerhitunganLayar> createState() =>
+      _DaftarPerhitunganLayarState();
 }
 
-class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
+class _DaftarPerhitunganLayarState
+    extends State<DaftarPerhitunganLayar> {
   late Future<List<Perhitungan>> _daftar;
 
   @override
@@ -39,7 +42,10 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
 
   void _pesan(String teks) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(teks)));
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(teks)),
+    );
   }
 
   Future<void> _hapus(Perhitungan p) async {
@@ -62,6 +68,7 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
         ],
       ),
     );
+
     if (yakin != true) return;
 
     try {
@@ -70,6 +77,7 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
       _pesan('Gagal menghapus. Coba lagi.');
       return;
     }
+
     if (!mounted) return;
     setState(_muat);
   }
@@ -81,7 +89,8 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
         builder: (ctx) => AlertDialog(
           title: const Text('Edit data ruas'),
           content: const Text(
-            'Hasil Benkelman dan LHR akan dihitung ulang setelah data ruas disimpan. Lanjutkan?',
+            'Hasil Benkelman dan LHR akan dihitung ulang '
+            'setelah data ruas disimpan. Lanjutkan?',
           ),
           actions: [
             TextButton(
@@ -95,10 +104,12 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
           ],
         ),
       );
+
       if (lanjut != true) return;
     }
 
     if (!mounted) return;
+
     final idHasil = await Navigator.push<String>(
       context,
       MaterialPageRoute(
@@ -109,8 +120,11 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
         ),
       ),
     );
+
     if (!mounted) return;
+
     setState(_muat);
+
     if (idHasil != null) {
       await _bukaBenkelman(idHasil);
     }
@@ -120,11 +134,17 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
     final idBaru = await Navigator.push<String>(
       context,
       MaterialPageRoute(
-        builder: (_) => DataRuasLayar(layanan: widget.layanan, dao: widget.dao),
+        builder: (_) => DataRuasLayar(
+          layanan: widget.layanan,
+          dao: widget.dao,
+        ),
       ),
     );
+
     if (!mounted) return;
+
     setState(_muat);
+
     if (idBaru != null) {
       await _bukaBenkelman(idBaru);
     }
@@ -141,6 +161,7 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
         ),
       ),
     );
+
     if (!mounted) return;
     setState(_muat);
   }
@@ -156,6 +177,7 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
         ),
       ),
     );
+
     if (!mounted) return;
     setState(_muat);
   }
@@ -171,6 +193,7 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
         ),
       ),
     );
+
     if (!mounted) return;
     setState(_muat);
   }
@@ -186,6 +209,7 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
         ),
       ),
     );
+
     if (!mounted) return;
     setState(_muat);
   }
@@ -194,7 +218,6 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
     if (p.statusTahap == 'data_ruas') {
       await _bukaBenkelman(p.id);
     } else if (p.statusTahap == 'benkelman') {
-      // Lolos gerbang langsung ke LHR. Tidak lolos tetap di hasil Benkelman.
       if (p.dwakilMm == null) {
         await _bukaHasil(p.id);
       } else {
@@ -212,7 +235,8 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
     return FutureBuilder<List<Perhitungan>>(
       future: _daftar,
       builder: (context, snap) {
-        final memuat = snap.connectionState != ConnectionState.done;
+        final memuat =
+            snap.connectionState != ConnectionState.done;
         final galat = snap.hasError;
         final daftar = snap.data ?? const <Perhitungan>[];
 
@@ -225,12 +249,25 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
                 id: p.id,
                 judul: p.namaJalan,
                 subjudul:
-                    '${_labelTahap(p.statusTahap)} · ${_formatTanggal(p.createdAt)}',
+                    '${_labelTahap(p.statusTahap)} · '
+                    '${_formatTanggal(p.createdAt)}',
               ),
           ],
-          onBuka: (id) => _bukaDetail(daftar.firstWhere((p) => p.id == id)),
-          onEdit: (id) => _edit(daftar.firstWhere((p) => p.id == id)),
-          onHapus: (id) => _hapus(daftar.firstWhere((p) => p.id == id)),
+          onBuka: (id) {
+            _bukaDetail(
+              daftar.firstWhere((p) => p.id == id),
+            );
+          },
+          onEdit: (id) {
+            _edit(
+              daftar.firstWhere((p) => p.id == id),
+            );
+          },
+          onHapus: (id) {
+            _hapus(
+              daftar.firstWhere((p) => p.id == id),
+            );
+          },
           onTambah: _tambah,
         );
       },
@@ -238,7 +275,6 @@ class _DaftarPerhitunganLayarState extends State<DaftarPerhitunganLayar> {
   }
 }
 
-/// Label tahap untuk ditampilkan. Nilai dari status_tahap di database.
 String _labelTahap(String statusTahap) {
   switch (statusTahap) {
     case 'data_ruas':
@@ -254,11 +290,13 @@ String _labelTahap(String statusTahap) {
   }
 }
 
-/// Tanggal dari ISO 8601 ke format DD/MM/YYYY. Jika gagal dibaca, kembali kosong.
 String _formatTanggal(String iso) {
   final d = DateTime.tryParse(iso);
+
   if (d == null) return '';
+
   final dd = d.day.toString().padLeft(2, '0');
   final mm = d.month.toString().padLeft(2, '0');
+
   return '$dd/$mm/${d.year}';
 }

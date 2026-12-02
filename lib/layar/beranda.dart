@@ -1,15 +1,17 @@
+
 import 'package:flutter/material.dart';
 
 import '../data/perhitungan_dao.dart';
+import '../model/perhitungan.dart';
 import '../layanan/perhitungan.dart';
+import '../layanan/pengaturan.dart';
 import '../tampilan/beranda.dart';
 import 'benkelman.dart';
 import 'daftar_perhitungan.dart';
 import 'data_ruas.dart';
 import 'pengaturan.dart';
-import '../layanan/pengaturan.dart';
 
-class BerandaLayar extends StatelessWidget {
+class BerandaLayar extends StatefulWidget {
   const BerandaLayar({
     super.key,
     required this.layanan,
@@ -21,37 +23,94 @@ class BerandaLayar extends StatelessWidget {
   final PerhitunganDao dao;
   final PengaturanLayanan pengaturan;
 
-  Future<void> _perhitunganBaru(BuildContext context) async {
+  @override
+  State<BerandaLayar> createState() => _BerandaLayarState();
+}
+
+class _BerandaLayarState extends State<BerandaLayar> {
+  List<Perhitungan> _daftarPerhitungan = [];
+  bool _memuat = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _muatPerhitungan();
+  }
+
+  Future<void> _muatPerhitungan() async {
+    try {
+      final data = await widget.dao.ambilSemua();
+
+      if (!mounted) return;
+
+      setState(() {
+        _daftarPerhitungan = data;
+        _memuat = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _memuat = false;
+      });
+
+      debugPrint('Gagal memuat perhitungan: $e');
+    }
+  }
+
+  Future<void> _perhitunganBaru() async {
     final idBaru = await Navigator.push<String>(
       context,
       MaterialPageRoute(
-        builder: (_) => DataRuasLayar(layanan: layanan, dao: dao),
+        builder: (_) => DataRuasLayar(
+          layanan: widget.layanan,
+          dao: widget.dao,
+        ),
       ),
     );
-    if (idBaru == null || !context.mounted) return;
+
+    if (idBaru == null || !mounted) {
+      await _muatPerhitungan();
+      return;
+    }
+
     await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            BenkelmanLayar(layanan: layanan, dao: dao, idPerhitungan: idBaru),
+        builder: (_) => BenkelmanLayar(
+          layanan: widget.layanan,
+          dao: widget.dao,
+          idPerhitungan: idBaru,
+        ),
       ),
     );
+
+    if (!mounted) return;
+    await _muatPerhitungan();
   }
 
-  void _riwayat(BuildContext context) {
-    Navigator.push<void>(
+  Future<void> _riwayat() async {
+    await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) => DaftarPerhitunganLayar(dao: dao, layanan: layanan),
+        builder: (_) => DaftarPerhitunganLayar(
+          dao: widget.dao,
+          layanan: widget.layanan,
+        ),
       ),
     );
+
+    if (!mounted) return;
+    await _muatPerhitungan();
   }
 
-  void _pengaturan(BuildContext context) {
-    Navigator.push<void>(
+  Future<void> _pengaturan() async {
+    await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) => PengaturanLayar(pengaturan: pengaturan),
+        builder: (_) => PengaturanLayar(
+          pengaturan: widget.pengaturan,
+        ),
       ),
     );
   }
@@ -59,9 +118,11 @@ class BerandaLayar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BerandaTampilan(
-      onPerhitunganBaru: () => _perhitunganBaru(context),
-      onRiwayat: () => _riwayat(context),
-      onPengaturan: () => _pengaturan(context),
+      daftarPerhitungan: _daftarPerhitungan,
+      sedangMemuat: _memuat,
+      onPerhitunganBaru: _perhitunganBaru,
+      onRiwayat: _riwayat,
+      onPengaturan: _pengaturan,
     );
   }
 }
