@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 
@@ -41,10 +43,22 @@ class _HasilOverlayLayarState extends State<HasilOverlayLayar> {
   bool _sedangSimpan = false;
   bool _sedangPdf = false;
 
+  // Pengelolaan notifikasi floating.
+  OverlayEntry? _notifikasiEntry;
+  Timer? _notifikasiTimer;
+
   @override
   void initState() {
     super.initState();
     _data = _muat();
+  }
+
+  @override
+  void dispose() {
+    _notifikasiTimer?.cancel();
+    _notifikasiEntry?.remove();
+    _notifikasiEntry = null;
+    super.dispose();
   }
 
   Future<_DataHasil> _muat() async {
@@ -67,6 +81,113 @@ class _HasilOverlayLayarState extends State<HasilOverlayLayar> {
     return _DataHasil(detail, pratinjau);
   }
 
+  // NOTIFIKASI FLOATING DI BAGIAN ATAS LAYAR
+
+  void _pesan(
+    String teks, {
+    bool berhasil = false,
+  }) {
+    if (!mounted) return;
+
+    _notifikasiTimer?.cancel();
+    _notifikasiEntry?.remove();
+    _notifikasiEntry = null;
+
+    final overlay = Overlay.of(context);
+
+    _notifikasiEntry = OverlayEntry(
+      builder: (overlayContext) {
+        final tinggiStatusBar =
+            MediaQuery.of(overlayContext).padding.top;
+
+        return Positioned(
+          top: tinggiStatusBar + 12,
+          left: 14,
+          right: 14,
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xFF482E29),
+                borderRadius: BorderRadius.circular(17),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.20),
+                    blurRadius: 14,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFB9614C),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      berhasil
+                          ? Icons.check_rounded
+                          : Icons.info_outline_rounded,
+                      color: const Color(0xFFFFFAF6),
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      teks,
+                      style: const TextStyle(
+                        color: Color(0xFFFFFAF6),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton(
+                    onPressed: () {
+                      _notifikasiTimer?.cancel();
+                      _notifikasiEntry?.remove();
+                      _notifikasiEntry = null;
+                    },
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Color(0xFFBFA99D),
+                      size: 19,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 28,
+                      minHeight: 28,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    overlay.insert(_notifikasiEntry!);
+
+    _notifikasiTimer = Timer(
+      const Duration(seconds: 3),
+      () {
+        _notifikasiEntry?.remove();
+        _notifikasiEntry = null;
+      },
+    );
+  }
+
   Future<void> _simpan() async {
     if (_sedangSimpan) return;
 
@@ -80,10 +201,9 @@ class _HasilOverlayLayarState extends State<HasilOverlayLayar> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Hasil berhasil disimpan.'),
-        ),
+      _pesan(
+        'Hasil berhasil disimpan.',
+        berhasil: true,
       );
 
       setState(() {
@@ -92,11 +212,7 @@ class _HasilOverlayLayarState extends State<HasilOverlayLayar> {
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Gagal menyimpan. Coba lagi.'),
-        ),
-      );
+      _pesan('Gagal menyimpan. Coba lagi.');
     } finally {
       if (mounted) {
         setState(() => _sedangSimpan = false);
@@ -131,11 +247,7 @@ class _HasilOverlayLayarState extends State<HasilOverlayLayar> {
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Gagal membuat PDF. Coba lagi.'),
-        ),
-      );
+      _pesan('Gagal membuat PDF. Coba lagi.');
     } finally {
       if (mounted) {
         setState(() => _sedangPdf = false);

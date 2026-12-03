@@ -5,7 +5,8 @@ const Color _warnaLatar = Color(0xFFFAF6F1);
 const Color _warnaUtama = Color(0xFF9B5D43);
 const Color _warnaTeks = Color(0xFF342A25);
 const Color _warnaSekunder = Color(0xFF81746D);
-const Color _warnaGaris = Color(0xFFE9DED5);
+const Color _warnaGaris = Color(0xFFEDE2D9);
+const Color _warnaKartu = Color(0xFFFFFCF9);
 
 class ItemDaftar {
   const ItemDaftar({
@@ -43,68 +44,123 @@ class DaftarPerhitunganTampilan extends StatelessWidget {
     required IconData ikon,
     required String tooltip,
     required VoidCallback aksi,
-    Color warna = _warnaSekunder,
+    required Color warna,
+    required Color warnaLatar,
   }) {
-    return IconButton(
-      onPressed: aksi,
-      tooltip: tooltip,
-      icon: Icon(ikon, size: 22),
-      color: warna,
-      splashRadius: 22,
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: warnaLatar,
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: aksi,
+          customBorder: const CircleBorder(),
+          child: SizedBox(
+            width: 38,
+            height: 38,
+            child: Icon(
+              ikon,
+              size: 19,
+              color: warna,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
   Widget _itemDaftar(ItemDaftar item) {
-    return InkWell(
-      onTap: () => onBuka(item.id),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 15,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.judul.isEmpty
-                        ? 'Tanpa nama jalan'
-                        : item.judul,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: _warnaTeks,
+    return Material(
+      color: _warnaKartu,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: () => onBuka(item.id),
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 16,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: _warnaGaris,
+              width: 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.judul.isEmpty
+                          ? 'Tanpa nama jalan'
+                          : item.judul,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: _warnaTeks,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    item.subjudul,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: _warnaSekunder,
-                      fontWeight: FontWeight.w400,
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 13,
+                          color: _warnaSekunder,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            item.subjudul,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: _warnaSekunder,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            _tombolAksi(
-              ikon: Icons.edit_outlined,
-              tooltip: 'Edit perhitungan',
-              aksi: () => onEdit(item.id),
-            ),
-            _tombolAksi(
-              ikon: Icons.delete_outline,
-              tooltip: 'Hapus perhitungan',
-              aksi: () => onHapus(item.id),
-              warna: const Color(0xFFB36B5C),
-            ),
-          ],
+              const SizedBox(width: 8),
+
+              _tombolAksi(
+                ikon: Icons.edit_outlined,
+                tooltip: 'Edit perhitungan',
+                aksi: () => onEdit(item.id),
+                warna: _warnaSekunder,
+                warnaLatar: const Color(0xFFF1EAE4),
+              ),
+              const SizedBox(width: 7),
+
+              _tombolAksi(
+                ikon: Icons.visibility_outlined,
+                tooltip: 'Lihat detail',
+                aksi: () => onBuka(item.id),
+                warna: _warnaUtama,
+                warnaLatar: const Color(0xFFF5E7DE),
+              ),
+              const SizedBox(width: 7),
+
+              _tombolAksi(
+                ikon: Icons.delete_outline_rounded,
+                tooltip: 'Hapus perhitungan',
+                aksi: () => onHapus(item.id),
+                warna: const Color(0xFFB36B5C),
+                warnaLatar: const Color(0xFFF8E9E5),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -138,16 +194,17 @@ class DaftarPerhitunganTampilan extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: _warnaTeks,
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
+              const SizedBox(height: 7),
+              const Text(
                 'Coba tutup lalu buka kembali aplikasi.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,
+                  height: 1.5,
                   color: _warnaSekunder,
                 ),
               ),
@@ -169,7 +226,7 @@ class DaftarPerhitunganTampilan extends StatelessWidget {
                 height: 88,
                 decoration: BoxDecoration(
                   color: const Color(0xFFF0E3D9),
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(25),
                 ),
                 child: const Icon(
                   Icons.folder_open_outlined,
@@ -188,8 +245,7 @@ class DaftarPerhitunganTampilan extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Mulai buat perhitungan baru untuk '
-                'mengelola data jalan.',
+                'Belum ada data perhitungan jalan yang tersimpan.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -204,15 +260,9 @@ class DaftarPerhitunganTampilan extends StatelessWidget {
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: 110),
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 25),
       itemCount: items.length,
-      separatorBuilder: (_, _) => const Divider(
-        height: 1,
-        thickness: 1,
-        indent: 20,
-        endIndent: 20,
-        color: _warnaGaris,
-      ),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         return _itemDaftar(items[index]);
       },
@@ -224,42 +274,44 @@ class DaftarPerhitunganTampilan extends StatelessWidget {
     return Scaffold(
       backgroundColor: _warnaLatar,
       appBar: AppBar(
+        toolbarHeight: 68,
         backgroundColor: _warnaLatar,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back),
-          color: _warnaTeks,
-          tooltip: 'Kembali',
+        leadingWidth: 62,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 10),
+          child: Center(
+            child: Material(
+              color: Colors.white,
+              shape: const CircleBorder(),
+              child: InkWell(
+                onTap: () => Navigator.pop(context),
+                customBorder: const CircleBorder(),
+                child: const SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    size: 17,
+                    color: _warnaTeks,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
         title: const Text(
           'Daftar Perhitungan',
           style: TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.w700,
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
             color: _warnaTeks,
           ),
         ),
         centerTitle: false,
       ),
       body: _isiDaftar(),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: onTambah,
-        backgroundColor: _warnaUtama,
-        foregroundColor: Colors.white,
-        elevation: 5,
-        icon: const Icon(Icons.add, size: 23),
-        label: const Text(
-          'Tambah Perhitungan',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      floatingActionButtonLocation:
-          FloatingActionButtonLocation.endFloat,
     );
   }
 }

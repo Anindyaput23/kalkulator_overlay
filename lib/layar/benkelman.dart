@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/perhitungan_dao.dart';
@@ -82,6 +84,10 @@ class _BenkelmanLayarState extends State<BenkelmanLayar> {
   bool _sedangHitung = false;
   bool _hasilTersedia = false;
 
+  // Pengelolaan notifikasi floating di bagian atas.
+  OverlayEntry? _notifikasiEntry;
+  Timer? _notifikasiTimer;
+
   @override
   void initState() {
     super.initState();
@@ -90,9 +96,14 @@ class _BenkelmanLayarState extends State<BenkelmanLayar> {
 
   @override
   void dispose() {
+    _notifikasiTimer?.cancel();
+    _notifikasiEntry?.remove();
+    _notifikasiEntry = null;
+
     for (final f in _titik) {
       f.dispose();
     }
+
     super.dispose();
   }
 
@@ -188,11 +199,116 @@ class _BenkelmanLayarState extends State<BenkelmanLayar> {
     return nilai.toString().replaceAll('.', ',');
   }
 
+  // NOTIFIKASI FLOATING DI BAGIAN ATAS LAYAR
+
   void _pesan(String teks) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(teks)),
+    final berhasil =
+        teks.toLowerCase().contains('berhasil') ||
+        teks.toLowerCase().contains('tersimpan');
+
+    // Hapus notifikasi sebelumnya jika masih tampil.
+    _notifikasiTimer?.cancel();
+    _notifikasiEntry?.remove();
+    _notifikasiEntry = null;
+
+    final overlay = Overlay.of(context);
+
+    _notifikasiEntry = OverlayEntry(
+      builder: (overlayContext) {
+        final tinggiStatusBar =
+            MediaQuery.of(overlayContext).padding.top;
+
+        return Positioned(
+          top: tinggiStatusBar + 12,
+          left: 14,
+          right: 14,
+          child: Material(
+            color: Colors.transparent,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF482E29),
+                  borderRadius: BorderRadius.circular(17),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.20),
+                      blurRadius: 14,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFB9614C),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        berhasil
+                            ? Icons.check_rounded
+                            : Icons.info_outline_rounded,
+                        color: const Color(0xFFFFFAF6),
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        teks,
+                        style: const TextStyle(
+                          color: Color(0xFFFFFAF6),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      onPressed: () {
+                        _notifikasiTimer?.cancel();
+                        _notifikasiEntry?.remove();
+                        _notifikasiEntry = null;
+                      },
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Color(0xFFBFA99D),
+                        size: 19,
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 28,
+                        minHeight: 28,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    overlay.insert(_notifikasiEntry!);
+
+    // Notifikasi otomatis hilang setelah 3 detik.
+    _notifikasiTimer = Timer(
+      const Duration(seconds: 3),
+      () {
+        _notifikasiEntry?.remove();
+        _notifikasiEntry = null;
+      },
     );
   }
 

@@ -58,13 +58,15 @@ class HasilOverlayTampilan extends StatelessWidget {
   final VoidCallback onLihatLhr;
   final VoidCallback onDetailRuas;
 
-  static const Color background = Color(0xFFF4F5F9);
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color terracotta = Color(0xFFA44938);
+  // WARNA MENGIKUTI DESAIN BENKELMAN
+  static const Color background = Color(0xFFF7EEE8);
+  static const Color white = Color(0xFFFFFAF6);
+  static const Color terracotta = Color(0xFFB9614C);
   static const Color terracottaLight = Color(0xFFE8B7AA);
-  static const Color dark = Color(0xFF252832);
-  static const Color muted = Color(0xFF858894);
-  static const Color palePink = Color(0xFFF9ECE8);
+  static const Color dark = Color(0xFF482E29);
+  static const Color muted = Color(0xFF9B7C70);
+  static const Color palePink = Color(0xFFF4D6B6);
+  static const Color primaryDark = Color(0xFF914737);
 
   @override
   Widget build(BuildContext context) {
@@ -86,14 +88,14 @@ class HasilOverlayTampilan extends StatelessWidget {
         children: [
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
               children: [
                 // HEADER
                 Row(
                   children: [
                     _tombolKembali(),
-
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 13),
 
                     const Expanded(
                       child: Column(
@@ -102,15 +104,16 @@ class HasilOverlayTampilan extends StatelessWidget {
                           Text(
                             'Hasil Overlay',
                             style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
                               color: dark,
                             ),
                           ),
+                          SizedBox(height: 2),
                           Text(
                             'Gabungan Benkelman dan LHR',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               color: muted,
                             ),
                           ),
@@ -120,48 +123,51 @@ class HasilOverlayTampilan extends StatelessWidget {
 
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
+                        horizontal: 14,
+                        vertical: 8,
                       ),
                       decoration: BoxDecoration(
                         color: white,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: const Color(0xFFE6E7EB),
-                        ),
+                        borderRadius: BorderRadius.circular(25),
                       ),
                       child: const Text(
                         '04 / 04',
                         style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: dark,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: primaryDark,
                         ),
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
 
-                Container(
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: terracotta,
-                    borderRadius: BorderRadius.circular(20),
+                // PROGRESS BAR
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: const LinearProgressIndicator(
+                    value: 1,
+                    minHeight: 6,
+                    backgroundColor: Color(0xFFE9D7CC),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      primaryDark,
+                    ),
                   ),
                 ),
 
-                const SizedBox(height: 17),
+                const SizedBox(height: 18),
 
                 // HASIL HO
                 Container(
-                  padding: const EdgeInsets.all(15),
+                  padding: const EdgeInsets.all(17),
                   decoration: BoxDecoration(
                     color: palePink,
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFFF0DCD6),
+                      color: Colors.white,
+                      width: 1.5,
                     ),
                   ),
                   child: Column(
@@ -173,40 +179,39 @@ class HasilOverlayTampilan extends StatelessWidget {
                             child: Text(
                               'Tebal lapis tambah (Ho)',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: muted,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 5,
+                              horizontal: 10,
+                              vertical: 6,
                             ),
                             decoration: BoxDecoration(
                               color: perluOverlay
                                   ? terracotta
                                   : const Color(0xFF648B72),
-                              borderRadius: BorderRadius.circular(7),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
                               perluOverlay
                                   ? 'Perlu overlay'
                                   : 'Tidak perlu overlay',
                               style: const TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.w600,
-                                color: white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
                               ),
                             ),
                           ),
                         ],
                       ),
 
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
 
-                      // LANGSUNG MENANGANI KEDUA KONDISI
                       if (perluOverlay)
                         Text.rich(
                           TextSpan(
@@ -216,16 +221,16 @@ class HasilOverlayTampilan extends StatelessWidget {
                                 style: const TextStyle(
                                   fontSize: 37,
                                   height: 1,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF74372E),
+                                  fontWeight: FontWeight.w800,
+                                  color: primaryDark,
                                 ),
                               ),
                               const TextSpan(
                                 text: ' cm',
                                 style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF74372E),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: primaryDark,
                                 ),
                               ),
                             ],
@@ -236,7 +241,7 @@ class HasilOverlayTampilan extends StatelessWidget {
                           'Tidak perlu overlay',
                           style: TextStyle(
                             fontSize: 22,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
                             color: Color(0xFF648B72),
                           ),
                         ),
@@ -244,18 +249,19 @@ class HasilOverlayTampilan extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
 
                 // ILUSTRASI LAPISAN ASPAL
                 Container(
                   padding: const EdgeInsets.fromLTRB(
-                    14, 16, 14, 13,
+                    14, 16, 14, 15,
                   ),
                   decoration: BoxDecoration(
                     color: white,
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFFE4E5E9),
+                      color: Colors.white,
+                      width: 1.5,
                     ),
                   ),
                   child: Column(
@@ -267,7 +273,7 @@ class HasilOverlayTampilan extends StatelessWidget {
                         ),
                       ),
 
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
 
                       Row(
                         children: [
@@ -278,13 +284,13 @@ class HasilOverlayTampilan extends StatelessWidget {
                                   'Overlay baru',
                                   active: true,
                                 ),
-                                const SizedBox(height: 7),
+                                const SizedBox(height: 8),
                                 Text(
                                   hoTeks,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
                                     color: dark,
                                   ),
                                 ),
@@ -298,13 +304,13 @@ class HasilOverlayTampilan extends StatelessWidget {
                                   'Lapis lama (HL)',
                                   active: false,
                                 ),
-                                const SizedBox(height: 7),
+                                const SizedBox(height: 8),
                                 Text(
                                   hlTeks,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w800,
                                     color: dark,
                                   ),
                                 ),
@@ -317,16 +323,17 @@ class HasilOverlayTampilan extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
 
                 // PERBANDINGAN DWAKIL DAN DRENCANA
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: white,
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFFE4E5E9),
+                      color: Colors.white,
+                      width: 1.5,
                     ),
                   ),
                   child: Column(
@@ -338,7 +345,7 @@ class HasilOverlayTampilan extends StatelessWidget {
                         warna: terracotta,
                       ),
 
-                      const SizedBox(height: 13),
+                      const SizedBox(height: 15),
 
                       _barisPerbandingan(
                         label: 'Drencana',
@@ -347,7 +354,7 @@ class HasilOverlayTampilan extends StatelessWidget {
                         warna: terracottaLight,
                       ),
 
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 15),
 
                       Align(
                         alignment: Alignment.centerLeft,
@@ -355,8 +362,8 @@ class HasilOverlayTampilan extends StatelessWidget {
                           _pesanKeputusan(),
                           style: const TextStyle(
                             fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: terracotta,
+                            fontWeight: FontWeight.w700,
+                            color: primaryDark,
                           ),
                         ),
                       ),
@@ -364,15 +371,16 @@ class HasilOverlayTampilan extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 13),
 
-                // RINCIAN TAMBAHAN
+                // RINCIAN PERHITUNGAN
                 Container(
                   decoration: BoxDecoration(
                     color: white,
-                    borderRadius: BorderRadius.circular(11),
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFFE4E5E9),
+                      color: Colors.white,
+                      width: 1.5,
                     ),
                   ),
                   child: Theme(
@@ -381,21 +389,21 @@ class HasilOverlayTampilan extends StatelessWidget {
                     ),
                     child: ExpansionTile(
                       tilePadding: const EdgeInsets.symmetric(
-                        horizontal: 13,
+                        horizontal: 16,
                       ),
                       childrenPadding: const EdgeInsets.fromLTRB(
-                        12, 0, 12, 12,
+                        14, 0, 14, 15,
                       ),
                       leading: const Icon(
                         Icons.description_outlined,
                         color: terracotta,
-                        size: 20,
+                        size: 21,
                       ),
                       title: const Text(
                         'Rincian perhitungan',
                         style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
                           color: dark,
                         ),
                       ),
@@ -418,14 +426,15 @@ class HasilOverlayTampilan extends StatelessWidget {
                             'Rumus dan tahapan',
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
+                              color: dark,
                             ),
                           ),
                           children: [
                             for (final r in rumusTeks)
                               Padding(
                                 padding: const EdgeInsets.only(
-                                  bottom: 7,
+                                  bottom: 8,
                                 ),
                                 child: Align(
                                   alignment: Alignment.centerLeft,
@@ -442,67 +451,54 @@ class HasilOverlayTampilan extends StatelessWidget {
                           ],
                         ),
 
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
 
+                        // DETAIL DATA RUAS
                         _tombolTambahan(
                           'Detail data ruas',
-                          Icons.route_outlined,
                           onDetailRuas,
                         ),
 
+                        // LIHAT HASIL LHR
                         if (tampilkanLhr) ...[
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           _tombolTambahan(
                             'Lihat hasil LHR per golongan',
-                            Icons.analytics_outlined,
                             onLihatLhr,
-                          ),
-                        ],
-
-                        if (siapCetak) ...[
-                          const SizedBox(height: 8),
-                          _tombolTambahan(
-                            sedangPdf
-                                ? 'Menyiapkan PDF...'
-                                : 'Unduh PDF',
-                            Icons.picture_as_pdf_outlined,
-                            () {
-                              if (!sedangPdf) {
-                                onUnduhPdf?.call();
-                              }
-                            },
                           ),
                         ],
                       ],
                     ),
                   ),
                 ),
+
+                const SizedBox(height: 15),
               ],
             ),
           ),
 
-          // TOMBOL SIMPAN
+          // SATU TOMBOL UTAMA: SIMPAN HASIL / UNDUH PDF
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 15),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 15),
             color: background,
             child: SizedBox(
-              height: 45,
-              child: OutlinedButton(
+              width: double.infinity,
+              height: 53,
+              child: ElevatedButton(
                 onPressed: bisaSimpan && !sedangSimpan
                     ? onSimpan
                     : siapCetak && !sedangPdf
                         ? onUnduhPdf
                         : null,
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: white,
-                  foregroundColor: dark,
-                  disabledForegroundColor: muted,
-                  side: const BorderSide(
-                    color: Color(0xFFE0E2E6),
-                  ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryDark,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: const Color(0xFFD8BDB2),
+                  disabledForegroundColor: Colors.white,
+                  elevation: 3,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(30),
                   ),
                 ),
                 child: Text(
@@ -516,8 +512,8 @@ class HasilOverlayTampilan extends StatelessWidget {
                                   ? 'Unduh PDF'
                                   : kembaliLabel,
                   style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -528,6 +524,7 @@ class HasilOverlayTampilan extends StatelessWidget {
     );
   }
 
+  // PESAN KEPUTUSAN
   String _pesanKeputusan() {
     if (!perluOverlay) {
       return 'Dwakil ≤ Drencana, overlay tidak diperlukan';
@@ -540,58 +537,58 @@ class HasilOverlayTampilan extends StatelessWidget {
     return 'Overlay diperlukan berdasarkan hasil perhitungan';
   }
 
+  // TOMBOL KEMBALI BULAT SEPERTI BENKELMAN
   Widget _tombolKembali() {
     return InkWell(
       onTap: onKembali,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(30),
       child: Container(
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
+        width: 43,
+        height: 43,
+        decoration: const BoxDecoration(
           color: white,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: const Color(0xFFE3E4E8),
-          ),
+          shape: BoxShape.circle,
         ),
         child: const Icon(
-          Icons.chevron_left,
+          Icons.arrow_back_ios_new_rounded,
           color: dark,
-          size: 22,
+          size: 17,
         ),
       ),
     );
   }
 
+  // LABEL LAPISAN
   Widget _labelLapisan(
     String teks, {
     required bool active,
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 5,
+        horizontal: 12,
+        vertical: 7,
       ),
       decoration: BoxDecoration(
         color: active ? terracotta : white,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(25),
         border: active
             ? null
             : Border.all(
-                color: const Color(0xFFE0E1E5),
+                color: const Color(0xFFE8CFC3),
               ),
       ),
       child: Text(
         teks,
         style: TextStyle(
-          fontSize: 9,
-          fontWeight: FontWeight.w600,
-          color: active ? white : dark,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          color: active ? Colors.white : primaryDark,
         ),
       ),
     );
   }
 
+  // ILUSTRASI LAPISAN ASPAL
   Widget _ilustrasiAspal() {
     return SizedBox(
       width: 145,
@@ -656,6 +653,7 @@ class HasilOverlayTampilan extends StatelessWidget {
     );
   }
 
+  // BARIS PERBANDINGAN
   Widget _barisPerbandingan({
     required String label,
     required String nilai,
@@ -670,28 +668,29 @@ class HasilOverlayTampilan extends StatelessWidget {
               child: Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: muted,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
             Text(
               nilai,
               style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
                 color: dark,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 7),
         ClipRRect(
           borderRadius: BorderRadius.circular(20),
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
-            backgroundColor: const Color(0xFFECEDEF),
+            backgroundColor: const Color(0xFFE9D7CC),
             valueColor: AlwaysStoppedAnimation<Color>(warna),
           ),
         ),
@@ -699,28 +698,32 @@ class HasilOverlayTampilan extends StatelessWidget {
     );
   }
 
+  // TOMBOL DETAIL DATA RUAS DAN HASIL LHR
   Widget _tombolTambahan(
     String label,
-    IconData icon,
     VoidCallback onPressed,
   ) {
     return SizedBox(
       width: double.infinity,
-      height: 40,
-      child: OutlinedButton.icon(
+      height: 48,
+      child: OutlinedButton(
         onPressed: onPressed,
-        icon: Icon(icon, size: 16),
-        label: Text(
-          label,
-          style: const TextStyle(fontSize: 11),
-        ),
         style: OutlinedButton.styleFrom(
-          foregroundColor: terracotta,
+          foregroundColor: primaryDark,
+          backgroundColor: white,
           side: const BorderSide(
-            color: Color(0xFFE6D2CC),
+            color: Color(0xFFE8CFC3),
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: BorderRadius.circular(30),
+          ),
+        ),
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ),

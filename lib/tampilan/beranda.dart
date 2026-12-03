@@ -87,6 +87,8 @@ class _BerandaTampilanState extends State<BerandaTampilan> {
                       _latestWorkCard(),
                       const SizedBox(height: 14),
                       _statistics(),
+                      const SizedBox(height: 16),
+                      _newCalculationButton(),
                       const SizedBox(height: 29),
                       _completedHeader(),
                       const SizedBox(height: 14),
@@ -347,6 +349,82 @@ class _BerandaTampilanState extends State<BerandaTampilan> {
     );
   }
 
+  // Tombol perhitungan baru dipindahkan dari navigasi bawah.
+  Widget _newCalculationButton() {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: widget.onPerhitunganBaru,
+        borderRadius: BorderRadius.circular(18),
+        child: Ink(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(
+            horizontal: 18,
+            vertical: 15,
+          ),
+          decoration: BoxDecoration(
+            color: primary,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: primary.withValues(alpha: 0.20),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.add_rounded,
+                  color: Colors.white,
+                  size: 25,
+                ),
+              ),
+              const SizedBox(width: 13),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Buat Perhitungan Baru',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: 3),
+                    Text(
+                      'Mulai pengolahan data ruas jalan',
+                      style: TextStyle(
+                        color: Color(0xFFFFE7DD),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _completedHeader() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -505,68 +583,30 @@ class _BerandaTampilanState extends State<BerandaTampilan> {
       height: 82,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.bottomCenter,
-          children: [
-            Container(
-              height: 60,
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(35),
-                border: Border.all(
-                  color: const Color(0xFFEFE1D8),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: dark.withValues(alpha: 0.09),
-                    blurRadius: 18,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  _navItem(0, Icons.home_rounded, 'Beranda'),
-                  _navItem(1, Icons.history_rounded, 'Riwayat'),
-                  const SizedBox(width: 55),
-                  _navItem(2, Icons.bar_chart_rounded, 'Hasil'),
-                  _navItem(3, Icons.settings_outlined, 'Pengaturan'),
-                ],
-              ),
+        child: Container(
+          height: 60,
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(35),
+            border: Border.all(
+              color: const Color(0xFFEFE1D8),
             ),
-            Positioned(
-              top: -5,
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: widget.onPerhitunganBaru,
-                  borderRadius: BorderRadius.circular(35),
-                  child: Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      color: primary,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: primary.withValues(alpha: 0.35),
-                          blurRadius: 12,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.add_rounded,
-                      color: Colors.white,
-                      size: 32,
-                    ),
-                  ),
-                ),
+            boxShadow: [
+              BoxShadow(
+                color: dark.withValues(alpha: 0.09),
+                blurRadius: 18,
+                offset: const Offset(0, 5),
               ),
-            ),
-          ],
+            ],
+          ),
+          child: Row(
+            children: [
+              _navItem(0, Icons.home_rounded, 'Beranda'),
+              _navItem(1, Icons.history_rounded, 'Riwayat'),
+              _navItem(2, Icons.settings_outlined, 'Pengaturan'),
+            ],
+          ),
         ),
       ),
     );
@@ -578,14 +618,12 @@ class _BerandaTampilanState extends State<BerandaTampilan> {
     return Expanded(
       child: InkWell(
         onTap: () {
-          if (index == 2) return;
-
           setState(() {
             _selectedIndex = index;
           });
 
           if (index == 1) widget.onRiwayat();
-          if (index == 3) widget.onPengaturan();
+          if (index == 2) widget.onPengaturan();
         },
         borderRadius: BorderRadius.circular(25),
         child: Padding(

@@ -11,6 +11,13 @@ import 'hasil_benkelman.dart';
 import 'hasil_overlay.dart';
 import 'lhr.dart';
 
+const Color _warnaDialog = Color(0xFF342A25);
+const Color _warnaKartuDialog = Color(0xFF493831);
+const Color _warnaKrem = Color(0xFFFFFAF6);
+const Color _warnaTeksDialog = Color(0xFFE8D8CE);
+const Color _warnaMutedDialog = Color(0xFFBFA99D);
+const Color _warnaTerracotta = Color(0xFFB9614C);
+
 class DaftarPerhitunganLayar extends StatefulWidget {
   const DaftarPerhitunganLayar({
     super.key,
@@ -40,30 +47,145 @@ class _DaftarPerhitunganLayarState
     _daftar = widget.dao.ambilSemua();
   }
 
+  // NOTIFIKASI
   void _pesan(String teks) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(teks)),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: _warnaDialog,
+          elevation: 8,
+          duration: const Duration(seconds: 3),
+          margin: const EdgeInsets.fromLTRB(18, 0, 18, 20),
+          padding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          content: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: _warnaTerracotta,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.error_outline_rounded,
+                  color: _warnaKrem,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Terjadi Kesalahan',
+                      style: TextStyle(
+                        color: _warnaKrem,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      teks,
+                      style: const TextStyle(
+                        color: _warnaTeksDialog,
+                        fontSize: 12,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: () {
+                  ScaffoldMessenger.of(context)
+                      .hideCurrentSnackBar();
+                },
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: _warnaMutedDialog,
+                  size: 19,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: 28,
+                  minHeight: 28,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
   }
 
+  // DIALOG HAPUS
   Future<void> _hapus(Perhitungan p) async {
     final yakin = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Hapus perhitungan'),
+        backgroundColor: _warnaDialog,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+        ),
+        title: const Text(
+          'Hapus Perhitungan?',
+          style: TextStyle(
+            color: _warnaKrem,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         content: const Text(
           'Hapus perhitungan ini beserta seluruh titik dan data LHR-nya?',
+          style: TextStyle(
+            color: _warnaTeksDialog,
+            fontSize: 13,
+            height: 1.6,
+          ),
         ),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
+            child: const Text(
+              'Batal',
+              style: TextStyle(
+                color: _warnaMutedDialog,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: _warnaTerracotta,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 22,
+                vertical: 12,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Hapus'),
+            child: const Text(
+              'Hapus',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -82,26 +204,138 @@ class _DaftarPerhitunganLayarState
     setState(_muat);
   }
 
+  // DIALOG KONFIRMASI EDIT
   Future<void> _edit(Perhitungan p) async {
     if (p.statusTahap != 'data_ruas') {
       final lanjut = await showDialog<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Edit data ruas'),
-          content: const Text(
-            'Hasil Benkelman dan LHR akan dihitung ulang '
-            'setelah data ruas disimpan. Lanjutkan?',
+        barrierDismissible: false,
+        builder: (ctx) => Dialog(
+          backgroundColor: _warnaDialog,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Batal'),
+          child: Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Edit Data Ruas',
+                  style: TextStyle(
+                    color: _warnaKrem,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  'Konfirmasi perubahan data',
+                  style: TextStyle(
+                    color: _warnaMutedDialog,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Kamu akan mengubah data ruas jalan ini. '
+                  'Hasil Benkelman dan LHR akan dihitung ulang '
+                  'setelah data disimpan.',
+                  style: TextStyle(
+                    color: _warnaTeksDialog,
+                    fontSize: 13,
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 15),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(13),
+                  decoration: BoxDecoration(
+                    color: _warnaKartuDialog,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        color: _warnaTerracotta,
+                        size: 19,
+                      ),
+                      SizedBox(width: 9),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Informasi',
+                              style: TextStyle(
+                                color: _warnaKrem,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Pastikan data yang dimasukkan sudah benar '
+                              'sebelum melanjutkan.',
+                              style: TextStyle(
+                                color: _warnaMutedDialog,
+                                fontSize: 11,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text(
+                        'Batal',
+                        style: TextStyle(
+                          color: _warnaMutedDialog,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _warnaTerracotta,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text(
+                        'Lanjutkan',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Lanjut'),
-            ),
-          ],
+          ),
         ),
       );
 
