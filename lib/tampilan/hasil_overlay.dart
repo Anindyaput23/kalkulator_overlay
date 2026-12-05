@@ -62,10 +62,10 @@ class HasilOverlayTampilan extends StatelessWidget {
   static const Color background = Color(0xFFF7EEE8);
   static const Color white = Color(0xFFFFFAF6);
   static const Color terracotta = Color(0xFFB9614C);
-  static const Color terracottaLight = Color(0xFFE8B7AA);
+  static const Color terracottaLight = Color(0xFFC98A76);
   static const Color dark = Color(0xFF482E29);
   static const Color muted = Color(0xFF9B7C70);
-  static const Color palePink = Color(0xFFF4D6B6);
+  static const Color palePink = Color(0xFFF0D8CB);
   static const Color primaryDark = Color(0xFF914737);
 
   @override
@@ -150,7 +150,7 @@ class HasilOverlayTampilan extends StatelessWidget {
                   child: const LinearProgressIndicator(
                     value: 1,
                     minHeight: 6,
-                    backgroundColor: Color(0xFFE9D7CC),
+                    backgroundColor: Color(0xFFDDC6BA),
                     valueColor: AlwaysStoppedAnimation<Color>(
                       primaryDark,
                     ),
@@ -166,8 +166,8 @@ class HasilOverlayTampilan extends StatelessWidget {
                     color: palePink,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: Colors.white,
-                      width: 1.5,
+                      color: const Color(0xFFE2CFC4),
+                      width: 1.2,
                     ),
                   ),
                   child: Column(
@@ -191,10 +191,12 @@ class HasilOverlayTampilan extends StatelessWidget {
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: perluOverlay
-                                  ? terracotta
-                                  : const Color(0xFF648B72),
+                              color: perluOverlay ? terracotta : primaryDark,
                               borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: primaryDark.withValues(alpha: 0.18),
+                                width: 0.8,
+                              ),
                             ),
                             child: Text(
                               perluOverlay
@@ -242,7 +244,7 @@ class HasilOverlayTampilan extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF648B72),
+                            color: primaryDark,
                           ),
                         ),
                     ],
@@ -260,14 +262,14 @@ class HasilOverlayTampilan extends StatelessWidget {
                     color: white,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: Colors.white,
-                      width: 1.5,
+                      color: const Color(0xFFE2CFC4),
+                      width: 1.2,
                     ),
                   ),
                   child: Column(
                     children: [
                       SizedBox(
-                        height: 95,
+                        height: 82,
                         child: Center(
                           child: _ilustrasiAspal(),
                         ),
@@ -332,8 +334,8 @@ class HasilOverlayTampilan extends StatelessWidget {
                     color: white,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: Colors.white,
-                      width: 1.5,
+                      color: const Color(0xFFE2CFC4),
+                      width: 1.2,
                     ),
                   ),
                   child: Column(
@@ -379,8 +381,8 @@ class HasilOverlayTampilan extends StatelessWidget {
                     color: white,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: Colors.white,
-                      width: 1.5,
+                      color: const Color(0xFFE2CFC4),
+                      width: 1.2,
                     ),
                   ),
                   child: Theme(
@@ -588,67 +590,13 @@ class HasilOverlayTampilan extends StatelessWidget {
     );
   }
 
-  // ILUSTRASI LAPISAN ASPAL
+  // ILUSTRASI LAPISAN ASPAL 2D
   Widget _ilustrasiAspal() {
-    return SizedBox(
-      width: 145,
-      height: 85,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            top: 39,
-            child: Transform.rotate(
-              angle: -0.12,
-              child: Container(
-                width: 100,
-                height: 39,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF71372E),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 32,
-            child: Transform.rotate(
-              angle: -0.12,
-              child: Container(
-                width: 100,
-                height: 37,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFB8A49B),
-                  borderRadius: BorderRadius.circular(7),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 24,
-            child: Transform.rotate(
-              angle: -0.12,
-              child: Container(
-                width: 100,
-                height: 37,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF4E8E2),
-                  borderRadius: BorderRadius.circular(7),
-                  border: Border.all(
-                    color: const Color(0xFFE6D8D0),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.07),
-                      blurRadius: 5,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+    return const SizedBox(
+      width: 150,
+      height: 68,
+      child: CustomPaint(
+        painter: _IlustrasiAspal2D(),
       ),
     );
   }
@@ -690,7 +638,7 @@ class HasilOverlayTampilan extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
-            backgroundColor: const Color(0xFFE9D7CC),
+            backgroundColor: const Color(0xFFDDC6BA),
             valueColor: AlwaysStoppedAnimation<Color>(warna),
           ),
         ),
@@ -729,6 +677,111 @@ class HasilOverlayTampilan extends StatelessWidget {
       ),
     );
   }
+}
+
+
+// Ilustrasi lapisan perkerasan 2D statis, tanpa animasi atau aset eksternal.
+class _IlustrasiAspal2D extends CustomPainter {
+  const _IlustrasiAspal2D();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 150, size.height / 68);
+
+    // Bayangan lembut agar ilustrasi tetap terangkat tanpa efek 3D.
+    final shadowPaint = Paint()
+      ..color = const Color(0xFF542820).withValues(alpha: 0.09)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(19, 43, 112, 13),
+        const Radius.circular(6),
+      ),
+      shadowPaint,
+    );
+
+    // Lapis lama: bidang dasar.
+    final lapisLama = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(17, 38, 116, 15),
+      const Radius.circular(6),
+    );
+
+    canvas.drawRRect(
+      lapisLama,
+      Paint()..color = const Color(0xFF8A685C),
+    );
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(20, 40, 110, 3),
+        const Radius.circular(2),
+      ),
+      Paint()..color = const Color(0xFFB99B8E),
+    );
+
+    // Overlay baru: lapisan atas.
+    final overlay = RRect.fromRectAndRadius(
+      const Rect.fromLTWH(17, 14, 116, 17),
+      const Radius.circular(6),
+    );
+
+    canvas.drawRRect(
+      overlay,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFFD88973),
+            Color(0xFFB9614C),
+          ],
+        ).createShader(const Rect.fromLTWH(17, 14, 116, 17)),
+    );
+
+    // Highlight tipis pada permukaan overlay.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(23, 17, 104, 2),
+        const Radius.circular(2),
+      ),
+      Paint()..color = Colors.white.withValues(alpha: 0.38),
+    );
+
+    // Garis pemisah antar lapisan.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(17, 32, 116, 3),
+        const Radius.circular(1.5),
+      ),
+      Paint()..color = const Color(0xFFE8C7B9),
+    );
+
+    // Detail tekstur sederhana pada lapisan lama.
+    final tekstur = Paint()
+      ..color = const Color(0xFFD9C4B9).withValues(alpha: 0.55)
+      ..strokeWidth = 1.3
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawLine(const Offset(29, 47), const Offset(43, 47), tekstur);
+    canvas.drawLine(const Offset(51, 47), const Offset(59, 47), tekstur);
+    canvas.drawLine(const Offset(105, 47), const Offset(119, 47), tekstur);
+
+    // Outline halus agar bentuk tetap jelas di latar terang.
+    final outline = Paint()
+      ..color = const Color(0xFF914737).withValues(alpha: 0.22)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8;
+
+    canvas.drawRRect(overlay, outline);
+    canvas.drawRRect(lapisLama, outline);
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _IlustrasiAspal2D oldDelegate) => false;
 }
 
 class KartuData {

@@ -65,8 +65,42 @@ class KalkulatorOverlayApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
 
           theme: ThemeData(
-            colorSchemeSeed: const Color(0xFFA44938),
             useMaterial3: true,
+
+            // FONT UTAMA APLIKASI
+            fontFamily: 'PlusJakartaSans',
+
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF9B5D43),
+              primary: const Color(0xFF9B5D43),
+              surface: const Color(0xFFFFFAF6),
+            ),
+
+            scaffoldBackgroundColor: const Color(0xFFF7EEE8),
+
+            // APP BAR
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Color(0xFFF2DDD7),
+              foregroundColor: Color(0xFF342A25),
+              elevation: 0,
+              surfaceTintColor: Colors.transparent,
+              titleTextStyle: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF342A25),
+              ),
+            ),
+
+            // TOMBOL
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                textStyle: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           ),
 
           builder: (context, child) {
@@ -82,7 +116,6 @@ class KalkulatorOverlayApp extends StatelessWidget {
             );
           },
 
-          // HALAMAN PERTAMA: SPLASH SCREEN
           home: SplashScreen(
             nextPage: BerandaLayar(
               layanan: layanan,

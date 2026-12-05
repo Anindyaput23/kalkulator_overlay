@@ -19,11 +19,13 @@ class PengaturanTampilan extends StatefulWidget {
 class _PengaturanTampilanState extends State<PengaturanTampilan> {
   late int _ukuranTerpilih;
 
-  static const Color background = Color(0xFFF4F5F9);
-  static const Color terracotta = Color(0xFFA44938);
-  static const Color dark = Color(0xFF252832);
-  static const Color muted = Color(0xFF858894);
-  static const Color white = Colors.white;
+  static const Color _latar = Color(0xFFF7EEE8);
+  static const Color _kartu = Color(0xFFFFFAF6);
+  static const Color _utama = Color(0xFF9B5D43);
+  static const Color _utamaGelap = Color(0xFF914737);
+  static const Color _teks = Color(0xFF482E29);
+  static const Color _sekunder = Color(0xFF9B7C70);
+  static const Color _garis = Color(0xFFEADBD2);
 
   @override
   void initState() {
@@ -47,134 +49,163 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: _latar,
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
-                  // HEADER
                   Row(
                     children: [
-                      InkWell(
-                        onTap: () => Navigator.pop(context),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: const Color(0xFFE3E4E8),
+                      Material(
+                        color: _kartu,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => Navigator.pop(context),
+                          child: const SizedBox(
+                            width: 43,
+                            height: 43,
+                            child: Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              size: 17,
+                              color: _utama,
                             ),
-                          ),
-                          child: const Icon(
-                            Icons.chevron_left,
-                            color: Color(0xFF687080),
-                            size: 22,
                           ),
                         ),
                       ),
-
-                      const SizedBox(width: 10),
-
-                      const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Pengaturan',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: dark,
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Pengaturan',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                color: _teks,
+                              ),
                             ),
-                          ),
-                          Text(
-                            'Tampilan',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: muted,
+                            SizedBox(height: 3),
+                            Text(
+                              'Tampilan aplikasi',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: _sekunder,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
 
-                  // GARIS PEMBATAS
                   Container(
-                    height: 4,
+                    height: 5,
                     decoration: BoxDecoration(
-                      color: terracotta,
+                      color: _utama,
                       borderRadius: BorderRadius.circular(20),
                     ),
                   ),
 
-                  const SizedBox(height: 17),
+                  const SizedBox(height: 20),
 
-                  // PENGATURAN UKURAN TEKS
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(17),
                     decoration: BoxDecoration(
-                      color: white,
-                      borderRadius: BorderRadius.circular(12),
+                      color: _kartu,
+                      borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: const Color(0xFFE4E5E9),
+                        color: _garis,
+                        width: 1,
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: _teks.withValues(alpha: 0.035),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            const Expanded(
-                              child: Text(
-                                'Ukuran teks',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: dark,
-                                ),
+                            Container(
+                              width: 39,
+                              height: 39,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF3E2D9),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(
+                                Icons.text_fields_rounded,
+                                color: _utama,
+                                size: 21,
                               ),
                             ),
-
+                            const SizedBox(width: 11),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Ukuran teks',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                      color: _teks,
+                                    ),
+                                  ),
+                                  SizedBox(height: 2),
+                                  Text(
+                                    'Atur ukuran tulisan aplikasi',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: _sekunder,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
+                                horizontal: 11,
+                                vertical: 7,
                               ),
                               decoration: BoxDecoration(
-                                color: white,
-                                borderRadius: BorderRadius.circular(7),
-                                border: Border.all(
-                                  color: const Color(0xFFE5E6E9),
-                                ),
+                                color: const Color(0xFFF3E2D9),
+                                borderRadius: BorderRadius.circular(20),
                               ),
                               child: Text(
                                 _labelUkuran(_ukuranTerpilih),
                                 style: const TextStyle(
                                   fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: dark,
+                                  fontWeight: FontWeight.w800,
+                                  color: _utamaGelap,
                                 ),
                               ),
                             ),
                           ],
                         ),
 
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 22),
 
-                        // PILIHAN UKURAN TEKS
                         Container(
-                          padding: const EdgeInsets.all(4),
+                          padding: const EdgeInsets.all(5),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF7F8FA),
-                            borderRadius: BorderRadius.circular(10),
+                            color: _latar,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: _garis,
+                            ),
                           ),
                           child: Row(
                             children: List.generate(4, (index) {
@@ -191,27 +222,38 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                                     duration: const Duration(
                                       milliseconds: 180,
                                     ),
-                                    height: 34,
+                                    height: 43,
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: aktif
-                                          ? terracotta
+                                          ? _utama
                                           : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius: BorderRadius.circular(10),
+                                      boxShadow: aktif
+                                          ? [
+                                              BoxShadow(
+                                                color: _utama.withValues(
+                                                  alpha: 0.20,
+                                                ),
+                                                blurRadius: 7,
+                                                offset: const Offset(0, 3),
+                                              ),
+                                            ]
+                                          : null,
                                     ),
                                     child: Text(
                                       'A',
                                       style: TextStyle(
                                         fontSize: [
-                                          10.0,
-                                          12.0,
-                                          15.0,
-                                          18.0,
+                                          11.0,
+                                          13.0,
+                                          16.0,
+                                          19.0,
                                         ][index],
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w800,
                                         color: aktif
-                                            ? white
-                                            : const Color(0xFF74372E),
+                                            ? _kartu
+                                            : _utamaGelap,
                                       ),
                                     ),
                                   ),
@@ -221,25 +263,23 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
                           ),
                         ),
 
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 11),
 
-                        // LABEL UKURAN
                         const Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               'Kecil',
                               style: TextStyle(
-                                fontSize: 10,
-                                color: muted,
+                                fontSize: 11,
+                                color: _sekunder,
                               ),
                             ),
                             Text(
                               'Sangat besar',
                               style: TextStyle(
-                                fontSize: 10,
-                                color: muted,
+                                fontSize: 11,
+                                color: _sekunder,
                               ),
                             ),
                           ],
@@ -251,27 +291,27 @@ class _PengaturanTampilanState extends State<PengaturanTampilan> {
               ),
             ),
 
-            // TOMBOL SIMPAN
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
               child: SizedBox(
                 width: double.infinity,
-                height: 40,
+                height: 52,
                 child: ElevatedButton(
                   onPressed: _simpan,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: terracotta,
-                    foregroundColor: white,
-                    elevation: 0,
+                    backgroundColor: _utama,
+                    foregroundColor: _kartu,
+                    elevation: 2,
+                    shadowColor: _utama.withValues(alpha: 0.22),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(30),
                     ),
                   ),
                   child: const Text(
                     'Simpan perubahan',
                     style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),

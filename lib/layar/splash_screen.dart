@@ -1,5 +1,4 @@
 
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -24,7 +23,7 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _textOpacity;
   late final Animation<Offset> _textSlide;
 
-  static const Color background = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFFF7EEE8);
   static const Color terracotta = Color(0xFFA44938);
   static const Color darkBrown = Color(0xFF542820);
 
@@ -115,22 +114,19 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // LOGO ANIMASI
                     AnimatedBuilder(
                       animation: Listenable.merge([
                         _entryController,
                         _floatController,
                       ]),
                       builder: (context, child) {
-                        final gerakan = math.sin(
-                              _floatController.value * math.pi,
-                            ) *
-                            5;
+                        final gerakan =
+                            math.sin(_floatController.value * math.pi) * 5;
 
                         return Transform.translate(
                           offset: Offset(0, -gerakan),
                           child: CustomPaint(
-                            size: const Size(180, 145),
+                            size: const Size(200, 165),
                             painter: _LogoPainter(
                               progress: _entryController.value,
                             ),
@@ -141,7 +137,6 @@ class _SplashScreenState extends State<SplashScreen>
 
                     const SizedBox(height: 38),
 
-                    // NAMA APLIKASI
                     FadeTransition(
                       opacity: _textOpacity,
                       child: SlideTransition(
@@ -173,7 +168,6 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
 
-            // GARIS LOADING
             Padding(
               padding: const EdgeInsets.only(bottom: 28),
               child: SizedBox(
@@ -186,7 +180,7 @@ class _SplashScreenState extends State<SplashScreen>
                     builder: (context, child) {
                       return LinearProgressIndicator(
                         value: _entryController.value,
-                        backgroundColor: const Color(0xFFEADDD8),
+                        backgroundColor: const Color(0xFFEADBD2),
                         valueColor:
                             const AlwaysStoppedAnimation<Color>(
                           terracotta,
@@ -204,99 +198,204 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-// PAINTER LOGO TIGA LAPIS
 class _LogoPainter extends CustomPainter {
   _LogoPainter({required this.progress});
 
   final double progress;
 
-  final List<_LogoLayer> layers = [
-    _LogoLayer(
-      top: 55,
-      start: 0.05,
-      end: 0.42,
-      color: const Color(0xFF542820),
-    ),
-    _LogoLayer(
-      top: 28,
-      start: 0.25,
-      end: 0.65,
-      color: const Color(0xFFA44938),
-    ),
-    _LogoLayer(
-      top: 0,
-      start: 0.45,
-      end: 0.85,
-      color: const Color(0xFFDCA99B),
-    ),
-  ];
-
-  Path _buatBentuk() {
+  // Membuat bentuk bidang atas seperti jajaran genjang.
+  Path _bidangAtas(double x, double y) {
     return Path()
-      ..moveTo(8, 10)
-      ..quadraticBezierTo(5, 5, 13, 4)
-      ..lineTo(122, 0)
-      ..quadraticBezierTo(129, 0, 133, 5)
-      ..lineTo(157, 34)
-      ..quadraticBezierTo(162, 41, 152, 44)
-      ..lineTo(40, 58)
-      ..quadraticBezierTo(33, 59, 28, 53)
+      ..moveTo(x + 45, y)
+      ..lineTo(x + 145, y - 25)
+      ..lineTo(x + 185, y - 5)
+      ..lineTo(x + 85, y + 22)
       ..close();
+  }
+
+  // Menggambar satu lapisan dengan sisi 3D.
+  void _gambarLapisan(
+    Canvas canvas, {
+    required double x,
+    required double y,
+    required Color warna,
+    required double ketebalan,
+    required double opacity,
+  }) {
+    if (opacity <= 0) return;
+
+    final atas = _bidangAtas(x, y);
+
+    final titikKiri = Offset(x + 45, y);
+    final titikAtas = Offset(x + 145, y - 25);
+    final titikKanan = Offset(x + 185, y - 5);
+    final titikDepan = Offset(x + 85, y + 22);
+
+    final kiriBawah = titikKiri.translate(0, ketebalan);
+    final kananBawah = titikKanan.translate(0, ketebalan);
+    final depanBawah = titikDepan.translate(0, ketebalan);
+
+    final sisiKiri = Path()
+      ..moveTo(titikKiri.dx, titikKiri.dy)
+      ..lineTo(titikDepan.dx, titikDepan.dy)
+      ..lineTo(depanBawah.dx, depanBawah.dy)
+      ..lineTo(kiriBawah.dx, kiriBawah.dy)
+      ..close();
+
+    final sisiDepan = Path()
+      ..moveTo(titikDepan.dx, titikDepan.dy)
+      ..lineTo(titikKanan.dx, titikKanan.dy)
+      ..lineTo(kananBawah.dx, kananBawah.dy)
+      ..lineTo(depanBawah.dx, depanBawah.dy)
+      ..close();
+
+    // Sisi kiri yang lebih gelap.
+    canvas.drawPath(
+      sisiKiri,
+      Paint()
+        ..color = Color.lerp(
+          warna,
+          const Color(0xFF39201C),
+          0.48,
+        )!.withValues(alpha: opacity)
+        ..style = PaintingStyle.fill
+        ..isAntiAlias = true,
+    );
+
+    // Sisi depan.
+    canvas.drawPath(
+      sisiDepan,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(warna, Colors.black, 0.20)!,
+            Color.lerp(warna, Colors.black, 0.48)!,
+          ],
+        ).createShader(
+          Rect.fromPoints(titikDepan, depanBawah),
+        )
+        ..color = Colors.white.withValues(alpha: opacity)
+        ..style = PaintingStyle.fill
+        ..isAntiAlias = true,
+    );
+
+    // Permukaan atas dengan gradasi.
+    canvas.drawPath(
+      atas,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color.lerp(warna, Colors.white, 0.30)!,
+            warna,
+            Color.lerp(warna, Colors.black, 0.12)!,
+          ],
+        ).createShader(
+          Rect.fromLTWH(x + 45, y - 25, 140, 47),
+        )
+        ..color = Colors.white.withValues(alpha: opacity)
+        ..style = PaintingStyle.fill
+        ..isAntiAlias = true,
+    );
+
+    // Garis cahaya pada permukaan.
+    final highlight = Path()
+      ..moveTo(x + 54, y + 1)
+      ..lineTo(x + 145, y - 22)
+      ..lineTo(x + 174, y - 7);
+
+    canvas.drawPath(
+      highlight,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.32 * opacity)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Garis tepi depan.
+    canvas.drawLine(
+      titikDepan,
+      titikKanan,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.18 * opacity)
+        ..strokeWidth = 1,
+    );
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    for (final layer in layers) {
-      final nilai = ((progress - layer.start) /
-              (layer.end - layer.start))
-          .clamp(0.0, 1.0);
+    canvas.save();
 
-      if (nilai <= 0) continue;
+    // Menyesuaikan gambar dengan ukuran CustomPaint.
+    canvas.scale(
+      size.width / 230,
+      size.height / 175,
+    );
 
-      final animasi = Curves.easeOutBack.transform(nilai);
+    // Bayangan keseluruhan logo.
+    final shadow = Path()
+      ..moveTo(45, 125)
+      ..lineTo(145, 100)
+      ..lineTo(185, 120)
+      ..lineTo(85, 150)
+      ..close();
 
-      canvas.save();
-      canvas.translate(
-        8,
-        layer.top + (1 - animasi) * 22,
-      );
+    canvas.drawOval(
+      const Rect.fromLTWH(45, 133, 145, 22),
+      Paint()
+        ..color = const Color(0xFF542820)
+            .withValues(alpha: 0.13 * progress)
+        ..maskFilter = const MaskFilter.blur(
+          BlurStyle.normal,
+          10,
+        ),
+    );
 
-      final path = _buatBentuk();
+    // Lapisan bawah.
+    _gambarLapisan(
+      canvas,
+      x: 0,
+      y: 82,
+      warna: const Color(0xFF542820),
+      ketebalan: 13,
+      opacity: Curves.easeOutBack.transform(
+        ((progress - 0.05) / 0.40).clamp(0.0, 1.0),
+      ),
+    );
 
-      canvas.drawShadow(
-        path,
-        Colors.black.withValues(alpha: 0.16 * nilai),
-        4,
-        true,
-      );
+    // Lapisan tengah.
+    _gambarLapisan(
+      canvas,
+      x: 0,
+      y: 57,
+      warna: const Color(0xFFA44938),
+      ketebalan: 12,
+      opacity: Curves.easeOutBack.transform(
+        ((progress - 0.25) / 0.40).clamp(0.0, 1.0),
+      ),
+    );
 
-      final paint = Paint()
-        ..color = layer.color.withValues(alpha: nilai)
-        ..style = PaintingStyle.fill
-        ..isAntiAlias = true;
+    // Lapisan paling atas.
+    _gambarLapisan(
+      canvas,
+      x: 0,
+      y: 32,
+      warna: const Color(0xFFDCA99B),
+      ketebalan: 11,
+      opacity: Curves.easeOutBack.transform(
+        ((progress - 0.45) / 0.40).clamp(0.0, 1.0),
+      ),
+    );
 
-      canvas.drawPath(path, paint);
-
-      canvas.restore();
-    }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant _LogoPainter oldDelegate) {
     return oldDelegate.progress != progress;
   }
-}
-
-class _LogoLayer {
-  const _LogoLayer({
-    required this.top,
-    required this.start,
-    required this.end,
-    required this.color,
-  });
-
-  final double top;
-  final double start;
-  final double end;
-  final Color color;
 }

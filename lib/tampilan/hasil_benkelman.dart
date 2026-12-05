@@ -67,12 +67,12 @@ class HasilBenkelmanTampilan extends StatelessWidget {
 
   static const Color _utama = Color(0xFF9B5D43);
   static const Color _teks = Color(0xFF342A25);
-  static const Color _sekunder = Color(0xFF81746D);
+  static const Color _sekunder = Color(0xFF66534B);
   static const Color _latar = Color(0xFFFAF6F1);
   static const Color _putih = Color(0xFFFFFCFA);
-  static const Color _garis = Color(0xFFE9DED5);
-  static const Color _hijau = Color(0xFF39834B);
-  static const Color _merah = Color(0xFFB65C4D);
+  static const Color _garis = Color(0xFFDCC8BD);
+  static const Color _hijau = Color(0xFF236B3A);
+  static const Color _merah = Color(0xFFA63F35);
 
   // DEKORASI KARTU
 
@@ -83,7 +83,7 @@ class HasilBenkelmanTampilan extends StatelessWidget {
     return BoxDecoration(
       color: warna,
       borderRadius: BorderRadius.circular(radius),
-      border: Border.all(color: _garis),
+      border: Border.all(color: _garis, width: 1.2),
     );
   }
 
@@ -130,7 +130,7 @@ class HasilBenkelmanTampilan extends StatelessWidget {
         vertical: 11,
       ),
       decoration: _dekorasiKartu(
-        warna: const Color(0xFFFFF0EC),
+        warna: const Color(0xFF9B5D43),
       ),
       child: Column(
         children: [
@@ -144,7 +144,7 @@ class HasilBenkelmanTampilan extends StatelessWidget {
                       ringkasan[i].label,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: _sekunder,
+                        color: const Color(0xFFF7E8E1),
                       ),
                     ),
                   ),
@@ -154,7 +154,7 @@ class HasilBenkelmanTampilan extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: _teks,
+                      color: Colors.white,
                     ),
                   ),
                 ],
@@ -164,7 +164,7 @@ class HasilBenkelmanTampilan extends StatelessWidget {
               const Divider(
                 height: 1,
                 thickness: 0.6,
-                color: Color(0xFFEFE1DA),
+                color: Color(0x66FFFFFF),
               ),
           ],
         ],
@@ -232,7 +232,8 @@ class HasilBenkelmanTampilan extends StatelessWidget {
         color: latar,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: warna.withValues(alpha: 0.18),
+          color: warna.withValues(alpha: 0.38),
+          width: 1.2,
         ),
       ),
       child: Row(
